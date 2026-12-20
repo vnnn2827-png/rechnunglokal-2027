@@ -192,6 +192,12 @@
     @media (max-width: 760px) {
       .nav-links { display: none; }
     }
+  
+    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; max-width: 920px; margin: 0 auto; align-items: stretch; }
+    .pricing-card { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 30px 26px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 4px 18px rgba(15,23,42,0.04); }
+    .pricing-card.featured { border: 2px solid var(--primary); box-shadow: 0 18px 44px rgba(15,118,110,0.14); position: relative; }
+    .badge-top { display: inline-block; background: var(--primary); color: #fff; font-weight: 800; font-size: 0.78rem; padding: 5px 13px; border-radius: 999px; margin-bottom: 10px; letter-spacing: 0.02em; }
+
   </style>
 </head>
 <body>
@@ -307,26 +313,53 @@
 
   <section id="preis">
     <div class="wrap">
-      <h2 class="sec-title">Ein Preis. Kein Abo. Sofort nutzbar.</h2>
-      <p class="sec-sub">Starte in unter 3 Minuten in ein aufgeräumtes Geschäftsjahr 2027.</p>
-      <div class="pricing-box">
-        <div class="pill" style="margin-bottom:8px;">Launch-Angebot 2027</div>
-        <div class="price">24 €</div>
-        <div class="price-note">Einmalzahlung · Keine laufenden Kosten · Sofort-Download (.zip)</div>
-        <ul class="checklist">
-          <li><strong>RechnungLokal 2027 Pro App</strong> (Single-File Offline-Web-App für Windows, Mac &amp; Linux)</li>
-          <li><strong>XRechnung &amp; ZUGFeRD XML Viewer</strong> mit automatischer § 14 UStG-Pflichtfeldprüfung</li>
-          <li><strong>Unbegrenzter XRechnung- &amp; PDF-Rechnungsgenerator</strong> (§ 19 UStG &amp; Regelbesteuerung)</li>
-          <li><strong>EÜR 2027 Dashboard</strong> inkl. 25.000-€-/100.000-€-Grenzen-Ampel &amp; Excel-Export</li>
-          <li><strong>Bonus:</strong> Excel/LibreOffice-Vorlagen (EÜR 2027 &amp; Rechnungsbuch) + Beispiel-XRechnung + Schnellstart-Guide</li>
-        </ul>
-        <a class="btn btn-primary" style="width:100%;padding:15px;" href="https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=jesothielo%40gmail.com&item_name=RechnungLokal%202027%20-%20E-Rechnung%20und%20EUeR%20Studio&amount=24.00&currency_code=EUR&no_shipping=1&return=https%3A%2F%2Fvnnn2827-png.github.io%2Frechnunglokal-2027%2Fdanke.html&cancel_return=https%3A%2F%2Fvnnn2827-png.github.io%2Frechnunglokal-2027%2F" rel="noopener">
-          Mit PayPal bezahlen (24 € einmalig)
-        </a>
-        <p style="font-size:0.8rem;color:var(--muted);margin:12px 0 0;">
-          Gemäß § 19 UStG wird keine Umsatzsteuer ausgewiesen. Sofortiger Download direkt nach Zahlung. Hinweise zum <a href="widerruf.html" style="text-decoration:underline;">Widerrufsrecht für digitale Inhalte</a>.
-        </p>
+      <h2 class="sec-title">Einmal zahlen. Kein Abo. Sofort startklar für 2027.</h2>
+      <p class="sec-sub">Wähle das Basis-Studio für E-Rechnung &amp; EÜR oder das Pro-Komplettpaket mit Angeboten, Mahnungen &amp; Steuerrücklagen-Rechner.</p>
+      <div class="pricing-grid">
+        <div class="pricing-card">
+          <div>
+            <div class="pill" style="margin-bottom:8px;">Basis-Paket</div>
+            <div class="price">24 €</div>
+            <div class="price-note">Einmalzahlung · Kein Abo · Sofort-Download (.zip)</div>
+            <ul class="checklist">
+              <li><strong>RechnungLokal 2027 App</strong> (Offline-Web-App für Windows, Mac &amp; Linux)</li>
+              <li><strong>XRechnung &amp; ZUGFeRD Viewer</strong> mit § 14 UStG Pflichtfeld-Check</li>
+              <li><strong>Unbegrenzter XRechnung- &amp; PDF-Generator</strong> (§ 19 UStG &amp; Regelbesteuerung)</li>
+              <li><strong>EÜR 2027 Dashboard</strong> inkl. 25k/100k-Ampel &amp; Excel-Export</li>
+              <li><strong>Vorlagen:</strong> Excel-EÜR, Rechnungsbuch, Beispiel-XRechnung &amp; Guide</li>
+            </ul>
+          </div>
+          <div>
+            <a class="btn btn-outline" style="width:100%;padding:14px;" href="https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=jesothielo%40gmail.com&item_name=RechnungLokal%202027%20-%20E-Rechnung%20und%20EUeR%20Studio&amount=24.00&currency_code=EUR&no_shipping=1&return=https%3A%2F%2Fvnnn2827-png.github.io%2Frechnunglokal-2027%2Fdanke.html&cancel_return=https%3A%2F%2Fvnnn2827-png.github.io%2Frechnunglokal-2027%2F" rel="noopener">
+              Basis-Paket kaufen (24 € via PayPal)
+            </a>
+          </div>
+        </div>
+
+        <div class="pricing-card featured">
+          <div>
+            <div class="badge-top">EMPFOHLEN · MEISTGEWÄHLT</div>
+            <div style="font-weight:800;font-size:1.15rem;color:var(--primary-dark);">Pro-Komplettpaket 2027</div>
+            <div class="price">49 €</div>
+            <div class="price-note">Einmalzahlung · Alles aus Basis + 3 Pro-Tools · Kein Abo</div>
+            <ul class="checklist">
+              <li><strong>Alles aus dem Basis-Paket (24 €)</strong> vollständig enthalten</li>
+              <li><strong>NEU: Angebots- &amp; Mahnungs-Studio (Offline-App):</strong> Angebote + 3-stufige Zahlungserinnerung &amp; Mahnungen inkl. Verzugstagen als PDF</li>
+              <li><strong>NEU: Stundensatz- &amp; Steuerrücklagen-Rechner 2027:</strong> Ziel-Netto, Tagessatz &amp; §-19-UStG-25k/100k-Simulator</li>
+              <li><strong>NEU: Kunden- &amp; Projekt-Tracker 2027</strong> (Excel/LibreOffice-Vorlage)</li>
+              <li><strong>NEU: Kleinunternehmer-Checkliste 2027</strong> (Pflichtangaben, GoBD &amp; Monats-Routine)</li>
+            </ul>
+          </div>
+          <div>
+            <a class="btn btn-primary" style="width:100%;padding:15px;" href="https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=jesothielo%40gmail.com&item_name=RechnungLokal%202027%20Pro%20-%20Komplettpaket%20fuer%20Kleinunternehmer&amount=49.00&currency_code=EUR&no_shipping=1&return=https%3A%2F%2Fvnnn2827-png.github.io%2Frechnunglokal-2027%2Fdanke-pro.html&cancel_return=https%3A%2F%2Fvnnn2827-png.github.io%2Frechnunglokal-2027%2F" rel="noopener">
+              Pro-Komplettpaket sichern (49 € via PayPal)
+            </a>
+          </div>
+        </div>
       </div>
+      <p style="font-size:0.82rem;color:var(--muted);text-align:center;margin:18px 0 0;">
+        Gemäß § 19 UStG wird keine Umsatzsteuer ausgewiesen. Sofortiger ZIP-Download direkt nach PayPal-Zahlung. Hinweise zum <a href="widerruf.html" style="text-decoration:underline;">Widerrufsrecht für digitale Inhalte</a>.
+      </p>
     </div>
   </section>
 

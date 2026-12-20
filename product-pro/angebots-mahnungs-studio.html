@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RechnungLokal 2027 Pro – Angebots- &amp; Mahnungs-Studio (100 % Lokal)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9; --surface: #ffffff; --surface-2: #f8fafc; --border: #e2e8f0;
+      --ink: #0f172a; --muted: #64748b; --primary: #0f766e; --primary-hover: #115e59;
+      --danger: #dc2626; --danger-soft: #fee2e2; --warn: #d97706; --warn-soft: #fef3c7;
+      --radius: 12px; --shadow: 0 1px 3px rgba(15,23,42,0.06), 0 4px 14px rgba(15,23,42,0.04);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; }
+    .topbar { background: #0f172a; color: #fff; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; position: sticky; top: 0; z-index: 50; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; }
+    .brand-badge { background: var(--primary); color: #fff; padding: 4px 9px; border-radius: 8px; font-size: 0.78rem; }
+    .privacy-pill { font-size: 0.8rem; color: #a7f3d0; background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.35); padding: 4px 10px; border-radius: 999px; }
+    .nav-tabs { display: flex; gap: 8px; padding: 14px 24px 0; background: var(--surface); border-bottom: 1px solid var(--border); overflow-x: auto; }
+    .tab-btn { border: none; background: transparent; padding: 10px 16px 12px; font-size: 0.94rem; font-weight: 600; color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .container { max-width: 1160px; margin: 24px auto 56px; padding: 0 20px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 22px; box-shadow: var(--shadow); margin-bottom: 20px; }
+    .card h2 { margin: 0 0 6px; font-size: 1.18rem; }
+    .card h3 { margin: 0 0 12px; font-size: 1rem; color: #1e293b; }
+    .subtitle { margin: 0 0 14px; color: var(--muted); font-size: 0.9rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .field label { font-size: 0.82rem; font-weight: 600; color: #334155; }
+    input, select, textarea { font: inherit; font-size: 0.92rem; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: var(--ink); width: 100%; }
+    textarea { min-height: 76px; resize: vertical; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 15px; border-radius: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; border: 1px solid transparent; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--surface-2); color: var(--ink); border-color: #cbd5e1; }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
+    .btn-sm { padding: 6px 10px; font-size: 0.82rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); background: var(--surface-2); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .sheet { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 30px; }
+    .sheet-header { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 20px; border-bottom: 2px solid #0f172a; padding-bottom: 16px; margin-bottom: 22px; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
+    .badge-warn { background: var(--warn-soft); color: var(--warn); }
+    .badge-err { background: var(--danger-soft); color: var(--danger); }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff; padding: 11px 16px; border-radius: 10px; font-size: 0.88rem; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 999; }
+    .toast.show { opacity: 1; }
+    @media print {
+      .topbar, .nav-tabs, .no-print { display: none !important; }
+      body { background: #fff; }
+      .container { margin: 0; padding: 0; max-width: 100%; }
+      .sheet { border: none; padding: 0; }
+      .tab-panel:not(.active) { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="brand">
+      <span>Angebots- &amp; Mahnungs-Studio</span>
+      <span class="brand-badge">RechnungLokal 2027 Pro</span>
+    </div>
+    <div class="privacy-pill">100 % Offline · Keine Cloud · PDF-Druckfertig</div>
+  </header>
+
+  <nav class="nav-tabs no-print">
+    <button class="tab-btn active" data-tab="quote">1. Angebots-Generator</button>
+    <button class="tab-btn" data-tab="dunning">2. Mahnungs-Generator (3 Stufen)</button>
+    <button class="tab-btn" data-tab="settings">3. Absender &amp; JSON-Backup</button>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: ANGEBOT -->
+    <section id="tab-quote" class="tab-panel active">
+      <div class="grid-2 no-print">
+        <div class="card">
+          <h3>Angebotsdaten &amp; Steuerstatus</h3>
+          <div class="grid-2">
+            <div class="field">
+              <label for="qTaxMode">Steuerstatus</label>
+              <select id="qTaxMode">
+                <option value="kleinunternehmer">Kleinunternehmer (§ 19 UStG – 0 % USt)</option>
+                <option value="regel">Regelbesteuerung (19 % / 7 % USt)</option>
+              </select>
+            </div>
+            <div class="field"><label for="qNo">Angebotsnummer</label><input id="qNo" value="ANG-2027-0001" /></div>
+            <div class="field"><label for="qDate">Angebotsdatum</label><input id="qDate" type="date" /></div>
+            <div class="field"><label for="qValid">Gültig bis</label><input id="qValid" type="date" /></div>
+          </div>
+          <div class="field"><label for="qTitle">Projekt / Betreff</label><input id="qTitle" value="Angebot: Website-Relaunch &amp; Einrichtung" /></div>
+          <div class="field"><label for="qIntro">Einleitungstext</label><textarea id="qIntro">Vielen Dank für Ihre Anfrage! Gerne unterbreite ich Ihnen folgendes unverbindliches Angebot:</textarea></div>
+          <div class="field"><label for="qOutro">Schlusstext / Konditionen</label><textarea id="qOutro">Bei Beauftragung gelten 50 % Anzahlung bei Projektstart und 50 % nach Abnahme. Ich freue mich auf eine erfolgreiche Zusammenarbeit!</textarea></div>
+        </div>
+
+        <div class="card">
+          <h3>Empfänger (Interessent / Kunde)</h3>
+          <div class="field"><label for="qCustName">Firmenname / Name</label><input id="qCustName" value="Beispiel Kunde GmbH" /></div>
+          <div class="field"><label for="qCustContact">Ansprechpartner (optional)</label><input id="qCustContact" value="z. Hd. Frau Beispiel" /></div>
+          <div class="field"><label for="qCustStreet">Straße &amp; Hausnummer</label><input id="qCustStreet" value="Bahnhofstraße 15" /></div>
+          <div class="grid-2">
+            <div class="field"><label for="qCustZip">PLZ</label><input id="qCustZip" value="30159" /></div>
+            <div class="field"><label for="qCustCity">Ort</label><input id="qCustCity" value="Hannover" /></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card no-print">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <h3 style="margin:0;">Angebotspositionen</h3>
+          <button class="btn btn-secondary btn-sm" id="addQLineBtn" type="button">+ Position hinzufügen</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Bezeichnung</th>
+                <th>Details</th>
+                <th style="width:80px;">Menge</th>
+                <th style="width:95px;">Einheit</th>
+                <th style="width:110px;">Preis (€)</th>
+                <th style="width:90px;">USt (%)</th>
+                <th style="width:110px;" class="num">Summe (€)</th>
+                <th style="width:45px;"></th>
+              </tr>
+            </thead>
+            <tbody id="qLinesBody"></tbody>
+          </table>
+        </div>
+        <div class="actions" style="margin-top:14px;">
+          <button class="btn btn-primary" onclick="window.print()" type="button">Angebot drucken / als PDF speichern</button>
+        </div>
+      </div>
+
+      <div class="sheet" id="quoteSheet"></div>
+    </section>
+
+    <!-- TAB 2: MAHNUNG -->
+    <section id="tab-dunning" class="tab-panel">
+      <div class="grid-2 no-print">
+        <div class="card">
+          <h3>Mahnstufe &amp; Rechnungsbezug</h3>
+          <div class="grid-2">
+            <div class="field">
+              <label for="dStage">Stufe</label>
+              <select id="dStage">
+                <option value="1">Zahlungserinnerung (freundlich)</option>
+                <option value="2">1. Mahnung (bestimmt)</option>
+                <option value="3">2. / Letzte Mahnung (mit Frist)</option>
+              </select>
+            </div>
+            <div class="field"><label for="dDate">Mahnungsdatum</label><input id="dDate" type="date" /></div>
+            <div class="field"><label for="dInvNo">Offene Rechnungs-Nr.</label><input id="dInvNo" value="RE-2027-0014" /></div>
+            <div class="field"><label for="dInvDate">Rechnungsdatum</label><input id="dInvDate" type="date" /></div>
+            <div class="field"><label for="dDueDate">Ursprünglich fällig am</label><input id="dDueDate" type="date" /></div>
+            <div class="field"><label for="dNewDue">Neue Zahlungsfrist (Tage)</label><input id="dNewDue" type="number" min="1" value="7" /></div>
+            <div class="field"><label for="dAmount">Offener Rechnungsbetrag (€)</label><input id="dAmount" type="number" step="0.01" min="0" value="650.00" /></div>
+            <div class="field"><label for="dFee">Optionale Mahngebühr (€)</label><input id="dFee" type="number" step="0.50" min="0" value="0.00" /></div>
+          </div>
+          <div class="actions" style="margin-top:8px;">
+            <button class="btn btn-primary" onclick="window.print()" type="button">Mahnung drucken / als PDF speichern</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Empfänger (Schuldner / Kunde)</h3>
+          <div class="field"><label for="dCustName">Firmenname / Name</label><input id="dCustName" value="Beispiel Kunde GmbH" /></div>
+          <div class="field"><label for="dCustStreet">Straße &amp; Hausnummer</label><input id="dCustStreet" value="Bahnhofstraße 15" /></div>
+          <div class="grid-2">
+            <div class="field"><label for="dCustZip">PLZ</label><input id="dCustZip" value="30159" /></div>
+            <div class="field"><label for="dCustCity">Ort</label><input id="dCustCity" value="Hannover" /></div>
+          </div>
+          <div style="margin-top:12px;font-size:0.85rem;color:var(--muted);">
+            <strong>Hinweis:</strong> Verzugstage und neue Frist werden automatisch berechnet. Im B2B-Bereich kannst du bei Verzug ggf. Verzugszinsen/Pauschale prüfen (keine Rechtsberatung).
+          </div>
+        </div>
+      </div>
+
+      <div class="sheet" id="dunningSheet"></div>
+    </section>
+
+    <!-- TAB 3: SETTINGS & BACKUP -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Eigene Absenderdaten</h3>
+          <p class="subtitle">Werden lokal im Browser gespeichert (synchronisiert mit RechnungLokal-Format).</p>
+          <div class="field"><label for="sName">Name / Firma</label><input id="sName" /></div>
+          <div class="field"><label for="sStreet">Straße &amp; Hausnummer</label><input id="sStreet" /></div>
+          <div class="grid-2">
+            <div class="field"><label for="sZip">PLZ</label><input id="sZip" /></div>
+            <div class="field"><label for="sCity">Ort</label><input id="sCity" /></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label for="sTax">Steuer-Nr. / USt-IdNr.</label><input id="sTax" /></div>
+            <div class="field"><label for="sEmail">E-Mail</label><input id="sEmail" /></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label for="sIban">IBAN</label><input id="sIban" /></div>
+            <div class="field"><label for="sBic">BIC</label><input id="sBic" /></div>
+          </div>
+          <button class="btn btn-primary" id="saveSetBtn" type="button">Absenderdaten speichern</button>
+        </div>
+
+        <div class="card">
+          <h3>JSON-Backup &amp; Wiederherstellung</h3>
+          <p class="subtitle">Sichere deine Absenderdaten und aktuellen Entwürfe lokal als JSON-Datei.</p>
+          <div class="actions">
+            <button class="btn btn-primary" id="exportBtn" type="button">Backup (.json) speichern</button>
+            <button class="btn btn-secondary" id="importBtn" type="button">Backup (.json) laden</button>
+            <input type="file" id="importFile" accept=".json,application/json" style="display:none" />
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const KEY = "rechnunglokal_pro_quotes_v1";
+    const defaultSet = {
+      name: "Mein Studio – Vorname Nachname",
+      street: "Musterstraße 1",
+      zip: "30159",
+      city: "Hannover",
+      tax: "25/123/45678",
+      email: "hallo@mein-studio.example",
+      iban: "DE89370400440532013000",
+      bic: "COBADEFFXXX"
+    };
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(KEY);
+        if (raw) return JSON.parse(raw);
+      } catch {}
+      return {
+        settings: structuredClone(defaultSet),
+        qLines: [
+          { name: "Konzeption & Design", desc: "Startseite + 3 Unterseiten responsive", qty: 1, unit: "Pauschal", price: 890, tax: 19 },
+          { name: "Technische Einrichtung", desc: "Performance, SSL & Übergabe", qty: 3, unit: "Std.", price: 95, tax: 19 }
+        ]
+      };
+    }
+    function saveState() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} }
+    function toast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2400);
+    }
+    function fmtEUR(n) { return new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(Number(n) || 0); }
+    function esc(s) { return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[m])); }
+    function isoToday() { return new Date().toISOString().slice(0, 10); }
+    function addDays(iso, d) {
+      const dt = new Date((iso || isoToday()) + "T00:00:00");
+      dt.setDate(dt.getDate() + Number(d || 0));
+      return dt.toISOString().slice(0, 10);
+    }
+    function fmtDE(iso) {
+      if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || "—";
+      const [y, m, d] = iso.split("-");
+      return d + "." + m + "." + y;
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    function initDates() {
+      const t = isoToday();
+      document.getElementById("qDate").value = t;
+      document.getElementById("qValid").value = addDays(t, 14);
+      document.getElementById("dDate").value = t;
+      document.getElementById("dInvDate").value = addDays(t, -25);
+      document.getElementById("dDueDate").value = addDays(t, -11);
+    }
+
+    function renderQLines() {
+      const isKlein = document.getElementById("qTaxMode").value === "kleinunternehmer";
+      const tb = document.getElementById("qLinesBody");
+      tb.innerHTML = state.qLines.map((l, i) => {
+        const sum = (Number(l.qty) || 0) * (Number(l.price) || 0);
+        return `<tr>
+          <td><input data-i="${i}" data-k="name" value="${esc(l.name)}" /></td>
+          <td><input data-i="${i}" data-k="desc" value="${esc(l.desc)}" /></td>
+          <td><input data-i="${i}" data-k="qty" type="number" step="0.5" min="0" value="${l.qty}" /></td>
+          <td><input data-i="${i}" data-k="unit" value="${esc(l.unit)}" /></td>
+          <td><input data-i="${i}" data-k="price" type="number" step="0.01" min="0" value="${l.price}" /></td>
+          <td><select data-i="${i}" data-k="tax" ${isKlein?"disabled":""}>
+            <option value="19" ${!isKlein&&Number(l.tax)===19?"selected":""}>19 %</option>
+            <option value="7" ${!isKlein&&Number(l.tax)===7?"selected":""}>7 %</option>
+            <option value="0" ${isKlein||Number(l.tax)===0?"selected":""}>0 %</option>
+          </select></td>
+          <td class="num">${fmtEUR(sum)}</td>
+          <td><button class="btn btn-danger btn-sm" data-del="${i}" type="button">×</button></td>
+        </tr>`;
+      }).join("");
+      tb.querySelectorAll("input, select").forEach(el => {
+        el.addEventListener("input", () => {
+          const i = Number(el.dataset.i), k = el.dataset.k;
+          state.qLines[i][k] = (k === "qty" || k === "price" || k === "tax") ? Number(el.value) : el.value;
+          saveState();
+          renderQuoteSheet();
+        });
+      });
+      tb.querySelectorAll("[data-del]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (state.qLines.length <= 1) return;
+          state.qLines.splice(Number(btn.dataset.del), 1);
+          saveState();
+          renderQLines();
+        });
+      });
+      renderQuoteSheet();
+    }
+
+    function renderQuoteSheet() {
+      const s = state.settings;
+      const isKlein = document.getElementById("qTaxMode").value === "kleinunternehmer";
+      let net = 0, tax = 0;
+      const rows = state.qLines.map((l, idx) => {
+        const lNet = (Number(l.qty) || 0) * (Number(l.price) || 0);
+        const rate = isKlein ? 0 : (Number(l.tax) || 0);
+        net += lNet;
+        tax += lNet * (rate / 100);
+        return `<tr>
+          <td>${idx + 1}</td>
+          <td><strong>${esc(l.name)}</strong>${l.desc ? '<div style="font-size:0.82rem;color:var(--muted);">' + esc(l.desc) + '</div>' : ''}</td>
+          <td class="num">${l.qty} ${esc(l.unit)}</td>
+          <td class="num">${fmtEUR(l.price)}</td>
+          <td class="num">${rate} %</td>
+          <td class="num">${fmtEUR(lNet)}</td>
+        </tr>`;
+      }).join("");
+      const gross = net + tax;
+      document.getElementById("quoteSheet").innerHTML = `
+        <div class="sheet-header">
+          <div>
+            <div style="font-size:1.15rem;font-weight:700;">${esc(s.name)}</div>
+            <div>${esc(s.street)} · ${esc(s.zip)} ${esc(s.city)}</div>
+            <div style="font-size:0.84rem;color:var(--muted);">${esc(s.email)} · Steuer-Nr./USt-IdNr.: ${esc(s.tax)}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:1.4rem;font-weight:800;">ANGEBOT</div>
+            <div><strong>Nr.:</strong> ${esc(document.getElementById("qNo").value)}</div>
+            <div><strong>Datum:</strong> ${fmtDE(document.getElementById("qDate").value)}</div>
+            <div><strong>Gültig bis:</strong> ${fmtDE(document.getElementById("qValid").value)}</div>
+          </div>
+        </div>
+        <div style="margin-bottom:18px;">
+          <div style="font-weight:700;">${esc(document.getElementById("qCustName").value)}</div>
+          ${document.getElementById("qCustContact").value ? '<div>' + esc(document.getElementById("qCustContact").value) + '</div>' : ''}
+          <div>${esc(document.getElementById("qCustStreet").value)}</div>
+          <div>${esc(document.getElementById("qCustZip").value)} ${esc(document.getElementById("qCustCity").value)}</div>
+        </div>
+        <h3 style="margin:0 0 8px;">${esc(document.getElementById("qTitle").value)}</h3>
+        <p style="margin:0 0 18px;white-space:pre-line;">${esc(document.getElementById("qIntro").value)}</p>
+        <table>
+          <thead><tr><th style="width:45px;">Pos.</th><th>Leistung</th><th class="num">Menge</th><th class="num">Einzelpreis</th><th class="num">USt</th><th class="num">Gesamt</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+        <div style="display:flex;justify-content:flex-end;margin-top:16px;">
+          <table style="max-width:320px;">
+            <tr><td>Nettobetrag</td><td class="num">${fmtEUR(net)}</td></tr>
+            <tr><td>Umsatzsteuer</td><td class="num">${fmtEUR(tax)}</td></tr>
+            <tr style="font-weight:800;font-size:1.05rem;"><td>Gesamtbetrag</td><td class="num">${fmtEUR(gross)}</td></tr>
+          </table>
+        </div>
+        ${isKlein ? '<p style="font-size:0.86rem;color:var(--muted);margin-top:14px;">Gemäß § 19 UStG wird keine Umsatzsteuer berechnet (Kleinunternehmerregelung).</p>' : ''}
+        <p style="margin-top:16px;white-space:pre-line;">${esc(document.getElementById("qOutro").value)}</p>
+        <div style="margin-top:24px;padding-top:12px;border-top:1px solid var(--border);font-size:0.85rem;color:#334155;">
+          <strong>Annahme des Angebots:</strong> Eine kurze Bestätigung per E-Mail an ${esc(s.email)} genügt.<br/>
+          Bankverbindung: IBAN ${esc(s.iban)} ${s.bic ? '· BIC ' + esc(s.bic) : ''}
+        </div>
+      `;
+    }
+
+    function renderDunningSheet() {
+      const s = state.settings;
+      const stage = document.getElementById("dStage").value;
+      const dDate = document.getElementById("dDate").value || isoToday();
+      const dueDate = document.getElementById("dDueDate").value || dDate;
+      const diffDays = Math.max(0, Math.round((new Date(dDate + "T00:00:00") - new Date(dueDate + "T00:00:00")) / 86400000));
+      const newDueDays = Number(document.getElementById("dNewDue").value) || 7;
+      const newDueISO = addDays(dDate, newDueDays);
+      const amount = Number(document.getElementById("dAmount").value) || 0;
+      const fee = Number(document.getElementById("dFee").value) || 0;
+      const total = amount + fee;
+      const invNo = document.getElementById("dInvNo").value;
+      const invDate = fmtDE(document.getElementById("dInvDate").value);
+
+      const titles = { "1": "ZAHLUNGSERINNERUNG", "2": "1. MAHNUNG", "3": "2. UND LETZTE MAHNUNG" };
+      const texts = {
+        "1": `sicherlich ist es im Geschäftsalltag einfach untergegangen: Für unsere Rechnung Nr. ${invNo} vom ${invDate} (fällig am ${fmtDE(dueDate)}, aktuell ${diffDays} Tage überfällig) konnten wir bislang noch keinen Zahlungseingang feststellen.\n\nBitte überweisen Sie den offenen Betrag bis zum ${fmtDE(newDueISO)} auf das unten angegebene Konto. Sollte sich Ihre Überweisung mit diesem Schreiben überschnitten haben, betrachten Sie diese Erinnerung bitte als gegenstandslos.`,
+        "2": `trotz unserer freundlichen Zahlungserinnerung ist für unsere Rechnung Nr. ${invNo} vom ${invDate} (fällig seit dem ${fmtDE(dueDate)}, ${diffDays} Tage im Verzug) bislang keine Zahlung eingegangen.\n\nWir bitten Sie hiermit verbindlich, den offenen Gesamtbetrag bis spätestens ${fmtDE(newDueISO)} unter Angabe der Rechnungsnummer auszugleichen.`,
+        "3": `trotz vorheriger Mahnung mussten wir feststellen, dass unsere Rechnung Nr. ${invNo} vom ${invDate} (fällig seit dem ${fmtDE(dueDate)}, ${diffDays} Tage überfällig) noch immer unbezahlt ist.\n\nWir setzen Ihnen hiermit eine letzte Zahlungsfrist bis zum ${fmtDE(newDueISO)}. Sollte bis zu diesem Termin kein vollständiger Zahlungseingang erfolgen, behalten wir uns vor, weitere Schritte (z. B. gerichtliches Mahnverfahren) einzuleiten.`
+      };
+
+      document.getElementById("dunningSheet").innerHTML = `
+        <div class="sheet-header">
+          <div>
+            <div style="font-size:1.15rem;font-weight:700;">${esc(s.name)}</div>
+            <div>${esc(s.street)} · ${esc(s.zip)} ${esc(s.city)}</div>
+            <div style="font-size:0.84rem;color:var(--muted);">${esc(s.email)}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:1.3rem;font-weight:800;color:${stage==='3'?'var(--danger)':'#0f172a'};">${titles[stage]}</div>
+            <div><strong>Datum:</strong> ${fmtDE(dDate)}</div>
+            <div><strong>Bezug:</strong> Rechnung ${esc(invNo)}</div>
+            <div style="margin-top:4px;"><span class="badge ${stage==='3'?'badge-err':'badge-warn'}">${diffDays} Tage überfällig</span></div>
+          </div>
+        </div>
+        <div style="margin-bottom:20px;">
+          <div style="font-weight:700;">${esc(document.getElementById("dCustName").value)}</div>
+          <div>${esc(document.getElementById("dCustStreet").value)}</div>
+          <div>${esc(document.getElementById("dCustZip").value)} ${esc(document.getElementById("dCustCity").value)}</div>
+        </div>
+        <p>Sehr geehrte Damen und Herren,</p>
+        <p style="white-space:pre-line;">${esc(texts[stage])}</p>
+        <table style="max-width:420px;margin:20px 0;">
+          <tr><td>Offener Rechnungsbetrag (Nr. ${esc(invNo)})</td><td class="num">${fmtEUR(amount)}</td></tr>
+          ${fee > 0 ? '<tr><td>Mahngebühr</td><td class="num">' + fmtEUR(fee) + '</td></tr>' : ''}
+          <tr style="font-weight:800;font-size:1.05rem;"><td>Zu zahlender Gesamtbetrag</td><td class="num">${fmtEUR(total)}</td></tr>
+        </table>
+        <div style="padding:14px 16px;background:#f8fafc;border-left:4px solid var(--primary);font-size:0.9rem;">
+          <strong>Zahlbar bis:</strong> ${fmtDE(newDueISO)}<br/>
+          <strong>Empfänger:</strong> ${esc(s.name)}<br/>
+          <strong>IBAN:</strong> ${esc(s.iban)} ${s.bic ? '· <strong>BIC:</strong> ' + esc(s.bic) : ''}<br/>
+          <strong>Verwendungszweck:</strong> ${esc(invNo)}
+        </div>
+        <p style="margin-top:22px;">Mit freundlichen Grüßen<br/><strong>${esc(s.name)}</strong></p>
+      `;
+    }
+
+    function loadSettingsForm() {
+      const s = state.settings;
+      document.getElementById("sName").value = s.name || "";
+      document.getElementById("sStreet").value = s.street || "";
+      document.getElementById("sZip").value = s.zip || "";
+      document.getElementById("sCity").value = s.city || "";
+      document.getElementById("sTax").value = s.tax || "";
+      document.getElementById("sEmail").value = s.email || "";
+      document.getElementById("sIban").value = s.iban || "";
+      document.getElementById("sBic").value = s.bic || "";
+    }
+
+    document.getElementById("addQLineBtn").addEventListener("click", () => {
+      state.qLines.push({ name: "Neue Position", desc: "", qty: 1, unit: "Std.", price: 0, tax: 19 });
+      saveState();
+      renderQLines();
+    });
+    ["qTaxMode","qNo","qDate","qValid","qTitle","qIntro","qOutro","qCustName","qCustContact","qCustStreet","qCustZip","qCustCity"].forEach(id => {
+      document.getElementById(id).addEventListener("input", () => id === "qTaxMode" ? renderQLines() : renderQuoteSheet());
+    });
+    ["dStage","dDate","dInvNo","dInvDate","dDueDate","dNewDue","dAmount","dFee","dCustName","dCustStreet","dCustZip","dCustCity"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderDunningSheet);
+    });
+    document.getElementById("saveSetBtn").addEventListener("click", () => {
+      state.settings = {
+        name: document.getElementById("sName").value.trim(),
+        street: document.getElementById("sStreet").value.trim(),
+        zip: document.getElementById("sZip").value.trim(),
+        city: document.getElementById("sCity").value.trim(),
+        tax: document.getElementById("sTax").value.trim(),
+        email: document.getElementById("sEmail").value.trim(),
+        iban: document.getElementById("sIban").value.trim(),
+        bic: document.getElementById("sBic").value.trim()
+      };
+      saveState();
+      renderQuoteSheet();
+      renderDunningSheet();
+      toast("Absenderdaten gespeichert!");
+    });
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const u = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = u; a.download = "angebots-mahnungs-backup.json"; a.click();
+      setTimeout(() => URL.revokeObjectURL(u), 1000);
+      toast("JSON-Backup gespeichert!");
+    });
+    const impFile = document.getElementById("importFile");
+    document.getElementById("importBtn").addEventListener("click", () => impFile.click());
+    impFile.addEventListener("change", e => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      f.text().then(txt => {
+        state = JSON.parse(txt);
+        saveState();
+        loadSettingsForm();
+        renderQLines();
+        renderDunningSheet();
+        toast("Backup wiederhergestellt!");
+      }).catch(() => alert("Ungültige JSON-Datei."));
+    });
+
+    loadSettingsForm();
+    initDates();
+    renderQLines();
+    renderDunningSheet();
+  </script>
+</body>
+</html>
