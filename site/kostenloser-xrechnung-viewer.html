@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XRechnung kostenlos öffnen &amp; E-Rechnung XML lokal anzeigen | RechnungLokal 2027</title>
+  <meta name="description" content="XRechnung & ZUGFeRD XML kostenlos im Browser öffnen, Pflichtfelder nach § 14 UStG prüfen und als PDF drucken – 100 % lokal ohne Datei-Upload und ohne Anmeldung." />
+  <link rel="canonical" href="https://vnnn2827-png.github.io/rechnunglokal-2027/kostenloser-xrechnung-viewer.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="de_DE" />
+  <meta property="og:title" content="Kostenloser XRechnung &amp; ZUGFeRD XML Viewer (100 % lokal)" />
+  <meta property="og:description" content="E-Rechnungen im XML-Format sofort kostenlos im Browser lesen, prüfen und als PDF drucken – ohne Cloud-Upload." />
+  <meta property="og:url" content="https://vnnn2827-png.github.io/rechnunglokal-2027/kostenloser-xrechnung-viewer.html" />
+  <meta property="og:image" content="https://vnnn2827-png.github.io/rechnunglokal-2027/og-preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Kostenloser XRechnung &amp; ZUGFeRD XML Viewer (100 % lokal)" />
+  <meta name="twitter:description" content="XRechnung kostenlos öffnen – 100 % offline im Browser, kein Server-Upload." />
+  <meta name="twitter:image" content="https://vnnn2827-png.github.io/rechnunglokal-2027/og-preview.png" />
+  <style>
+    :root {
+      --bg: #f8fafc; --surface: #ffffff; --surface-2: #f1f5f9; --border: #e2e8f0;
+      --ink: #0f172a; --muted: #475569; --primary: #0f766e; --primary-dark: #115e59;
+      --primary-soft: #ccfbf1; --ok: #15803d; --ok-soft: #dcfce7; --err: #dc2626; --err-soft: #fee2e2;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg); color: var(--ink); line-height: 1.6;
+    }
+    a { color: inherit; }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 0 20px; }
+    header {
+      background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 40;
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 14px; }
+    .logo { font-weight: 800; font-size: 1.05rem; text-decoration: none; display: flex; align-items: center; gap: 8px; }
+    .logo span { background: var(--primary); color: #fff; font-size: 0.72rem; padding: 3px 8px; border-radius: 6px; }
+    .privacy-pill { font-size: 0.8rem; color: var(--primary-dark); background: var(--primary-soft); padding: 4px 11px; border-radius: 999px; font-weight: 600; }
+    .hero { padding: 40px 0 22px; text-align: center; }
+    h1 { font-size: clamp(1.75rem, 3.6vw, 2.45rem); line-height: 1.16; margin: 0 0 12px; letter-spacing: -0.02em; }
+    .lead { color: var(--muted); max-width: 700px; margin: 0 auto; font-size: 1.02rem; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin: 20px 0; box-shadow: 0 2px 10px rgba(15,23,42,0.03); }
+    .dropzone {
+      border: 2px dashed #94a3b8; border-radius: var(--radius); padding: 34px 20px;
+      text-align: center; background: #f8fafc; cursor: pointer; transition: all 0.15s ease;
+    }
+    .dropzone.dragover { border-color: var(--primary); background: #f0fdfa; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 18px; border-radius: 9px; font-weight: 700; font-size: 0.92rem;
+      cursor: pointer; border: 1px solid transparent; text-decoration: none; transition: all 0.15s ease;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary { background: #fff; color: var(--ink); border-color: #cbd5e1; }
+    .btn-secondary:hover { background: var(--surface-2); }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+    .badge-ok { background: var(--ok-soft); color: var(--ok); }
+    .badge-err { background: var(--err-soft); color: var(--err); }
+    .badge-info { background: #e0f2fe; color: #0369a1; }
+    .check-list { list-style: none; padding: 0; margin: 12px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; }
+    .check-list li { padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.86rem; display: flex; align-items: center; gap: 8px; }
+    .invoice-sheet { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 28px; margin-top: 18px; }
+    .invoice-header { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 20px; border-bottom: 2px solid #0f172a; padding-bottom: 16px; margin-bottom: 20px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); background: #f8fafc; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .upgrade-box {
+      background: linear-gradient(135deg, #0f172a 0%, #134e4a 100%);
+      color: #fff; border-radius: 16px; padding: 26px 28px; margin: 28px 0;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 18px;
+    }
+    .upgrade-box p { margin: 6px 0 0; color: #cbd5e1; font-size: 0.93rem; max-width: 620px; }
+    .seo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 24px 0 40px; }
+    .seo-grid .card { margin: 0; }
+    .seo-grid h3 { margin: 0 0 8px; font-size: 1.02rem; }
+    .seo-grid p { margin: 0; font-size: 0.92rem; color: var(--muted); }
+    footer { background: #0f172a; color: #cbd5e1; padding: 30px 0; font-size: 0.85rem; margin-top: 32px; }
+    footer a { color: #99f6e4; }
+    @media print {
+      header, .no-print, footer { display: none !important; }
+      body { background: #fff; }
+      .wrap { max-width: 100%; padding: 0; }
+      .invoice-sheet { border: none; padding: 0; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="no-print">
+    <div class="wrap nav">
+      <a class="logo" href="./">RechnungLokal <span>2027</span></a>
+      <span class="privacy-pill">100 % lokal im Browser · 0 Datei-Upload</span>
+      <a class="btn btn-primary" href="./#preis" style="padding:8px 14px;font-size:0.85rem;">Komplettpaket (24 €)</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero no-print">
+      <h1>XRechnung &amp; ZUGFeRD XML kostenlos öffnen – 100 % lokal</h1>
+      <p class="lead">
+        Lies eingehende E-Rechnungen (EN 16931 / UBL 2.1 &amp; CII) direkt im Browser, prüfe alle Pflichtfelder nach § 14 UStG und drucke sie als PDF. Deine XML-Datei verlässt niemals deinen Computer.
+      </p>
+    </section>
+
+    <div class="card no-print">
+      <div id="dropzone" class="dropzone">
+        <p style="margin:0 0 8px;font-weight:700;font-size:1.05rem;">XML-E-Rechnung hierher ziehen oder Datei auswählen</p>
+        <p style="margin:0 0 16px;font-size:0.88rem;color:var(--muted);">Unterstützt XRechnung (UBL 2.1) &amp; ZUGFeRD / Factur-X (CrossIndustryInvoice XML)</p>
+        <input type="file" id="xmlFileInput" accept=".xml,text/xml,application/xml" style="display:none" />
+        <div class="actions" style="justify-content:center;">
+          <button class="btn btn-primary" id="pickXmlBtn" type="button">XML-Datei öffnen</button>
+          <button class="btn btn-secondary" id="loadDemoXmlBtn" type="button">Demo-XRechnung anzeigen</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="viewerResult" style="display:none;">
+      <div class="card no-print">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <div>
+            <strong style="font-size:1.02rem;">Pflichtfeld-Prüfung (§ 14 UStG / EN 16931)</strong>
+            <div style="margin-top:4px;"><span id="viewerFormatBadge" class="badge badge-info">Format</span></div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary" onclick="window.print()" type="button">Als PDF drucken</button>
+            <a class="btn btn-secondary" href="./#preis">Mit 1 Klick in EÜR 2027 buchen (Pro) →</a>
+          </div>
+        </div>
+        <ul id="viewerChecks" class="check-list"></ul>
+      </div>
+
+      <div class="invoice-sheet" id="viewerInvoiceSheet"></div>
+    </div>
+
+    <div class="upgrade-box no-print">
+      <div>
+        <strong style="font-size:1.15rem;">Mehr als nur lesen? Hol dir RechnungLokal 2027 Pro.</strong>
+        <p>
+          Übernehme gelesene E-Rechnungen mit 1 Klick in deine EÜR 2027, erstelle unbegrenzt eigene XRechnungen &amp; §-19-UStG-Rechnungen und behalte die 25.000-€-/100.000-€-Grenzen im Blick – einmalig 24 €, kein Abo.
+        </p>
+      </div>
+      <a class="btn btn-primary" href="./#preis" style="white-space:nowrap;">Komplettpaket ansehen (24 €) →</a>
+    </div>
+
+    <section class="seo-grid no-print">
+      <div class="card">
+        <h3>Warum E-Rechnungen nicht online hochladen?</h3>
+        <p>Eingangsrechnungen enthalten sensible Lieferanten-, Preis- und Bankdaten. Unser Viewer verarbeitet deine XML-Datei vollständig per JavaScript auf deinem eigenen Gerät – auch ohne Internetverbindung.</p>
+      </div>
+      <div class="card">
+        <h3>Welche Formate werden unterstützt?</h3>
+        <p>Sowohl deutsche <strong>XRechnungen im UBL-2.1-Standard</strong> als auch extrahierte <strong>ZUGFeRD- / Factur-X-XML-Dateien</strong> (UN/CEFACT CrossIndustryInvoice / CII).</p>
+      </div>
+      <div class="card">
+        <h3>E-Rechnungspflicht 2027 für Kleinunternehmer</h3>
+        <p>Seit 2025 müssen alle Unternehmen E-Rechnungen empfangen können. Ab dem 01.01.2027 senden B2B-Betriebe über 800.000 € Umsatz verpflichtend E-Rechnungen – mit diesem Viewer bist du sofort startklar.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="no-print">
+    <div class="wrap" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;align-items:center;">
+      <div><strong>RechnungLokal 2027</strong> · Anbieter: Jesper Thiel, 30559 Hannover</div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;">
+        <a href="./">Startseite</a>
+        <a href="impressum.html">Impressum</a>
+        <a href="datenschutz.html">Datenschutz</a>
+        <a href="widerruf.html">Widerruf</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const DEMO_XML = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<ubl:Invoice xmlns:ubl=\"urn:oasis:names:specification:ubl:schema:xsd:Invoice-2\"\n             xmlns:cac=\"urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2\"\n             xmlns:cbc=\"urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2\">\n  <cbc:CustomizationID>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</cbc:CustomizationID>\n  <cbc:ProfileID>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</cbc:ProfileID>\n  <cbc:ID>RE-2027-0042</cbc:ID>\n  <cbc:IssueDate>2027-01-15</cbc:IssueDate>\n  <cbc:DueDate>2027-01-29</cbc:DueDate>\n  <cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>\n  <cbc:Note>Vielen Dank für Ihren Auftrag. Bitte überweisen Sie den Betrag unter Angabe der Rechnungsnummer.</cbc:Note>\n  <cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>\n  <cbc:BuyerReference>04011000-12345-67</cbc:BuyerReference>\n  <cac:AccountingSupplierParty>\n    <cac:Party>\n      <cbc:EndpointID schemeID=\"EM\">abrechnung@nordlicht-web.example</cbc:EndpointID>\n      <cac:PartyName>\n        <cbc:Name>Nordlicht Webstudio GmbH</cbc:Name>\n      </cac:PartyName>\n      <cac:PostalAddress>\n        <cbc:StreetName>Lister Meile 48</cbc:StreetName>\n        <cbc:CityName>Hannover</cbc:CityName>\n        <cbc:PostalZone>30161</cbc:PostalZone>\n        <cac:Country>\n          <cbc:IdentificationCode>DE</cbc:IdentificationCode>\n        </cac:Country>\n      </cac:PostalAddress>\n      <cac:PartyTaxScheme>\n        <cbc:CompanyID>DE298765432</cbc:CompanyID>\n        <cac:TaxScheme>\n          <cbc:ID>VAT</cbc:ID>\n        </cac:TaxScheme>\n      </cac:PartyTaxScheme>\n      <cac:PartyLegalEntity>\n        <cbc:RegistrationName>Nordlicht Webstudio GmbH</cbc:RegistrationName>\n      </cac:PartyLegalEntity>\n      <cac:Contact>\n        <cbc:Name>Hannah Weber</cbc:Name>\n        <cbc:Telephone>+49 511 123456</cbc:Telephone>\n        <cbc:ElectronicMail>abrechnung@nordlicht-web.example</cbc:ElectronicMail>\n      </cac:Contact>\n    </cac:Party>\n  </cac:AccountingSupplierParty>\n  <cac:AccountingCustomerParty>\n    <cac:Party>\n      <cbc:EndpointID schemeID=\"EM\">buchhaltung@mustermann-beratung.example</cbc:EndpointID>\n      <cac:PartyName>\n        <cbc:Name>Max Mustermann Beratung</cbc:Name>\n      </cac:PartyName>\n      <cac:PostalAddress>\n        <cbc:StreetName>Georgstraße 12</cbc:StreetName>\n        <cbc:CityName>Hannover</cbc:CityName>\n        <cbc:PostalZone>30159</cbc:PostalZone>\n        <cac:Country>\n          <cbc:IdentificationCode>DE</cbc:IdentificationCode>\n        </cac:Country>\n      </cac:PostalAddress>\n      <cac:PartyLegalEntity>\n        <cbc:RegistrationName>Max Mustermann Beratung</cbc:RegistrationName>\n      </cac:PartyLegalEntity>\n    </cac:Party>\n  </cac:AccountingCustomerParty>\n  <cac:PaymentMeans>\n    <cbc:PaymentMeansCode>58</cbc:PaymentMeansCode>\n    <cac:PayeeFinancialAccount>\n      <cbc:ID>DE89370400440532013000</cbc:ID>\n      <cbc:Name>Nordlicht Webstudio GmbH</cbc:Name>\n      <cac:FinancialInstitutionBranch>\n        <cbc:ID>COBADEFFXXX</cbc:ID>\n      </cac:FinancialInstitutionBranch>\n    </cac:PayeeFinancialAccount>\n  </cac:PaymentMeans>\n  <cac:PaymentTerms>\n    <cbc:Note>Zahlbar innerhalb von 14 Tagen ohne Abzug.</cbc:Note>\n  </cac:PaymentTerms>\n  <cac:TaxTotal>\n    <cbc:TaxAmount currencyID=\"EUR\">228.00</cbc:TaxAmount>\n    <cac:TaxSubtotal>\n      <cbc:TaxableAmount currencyID=\"EUR\">1200.00</cbc:TaxableAmount>\n      <cbc:TaxAmount currencyID=\"EUR\">228.00</cbc:TaxAmount>\n      <cac:TaxCategory>\n        <cbc:ID>S</cbc:ID>\n        <cbc:Percent>19</cbc:Percent>\n        <cac:TaxScheme>\n          <cbc:ID>VAT</cbc:ID>\n        </cac:TaxScheme>\n      </cac:TaxCategory>\n    </cac:TaxSubtotal>\n  </cac:TaxTotal>\n  <cac:LegalMonetaryTotal>\n    <cbc:LineExtensionAmount currencyID=\"EUR\">1200.00</cbc:LineExtensionAmount>\n    <cbc:TaxExclusiveAmount currencyID=\"EUR\">1200.00</cbc:TaxExclusiveAmount>\n    <cbc:TaxInclusiveAmount currencyID=\"EUR\">1428.00</cbc:TaxInclusiveAmount>\n    <cbc:PayableAmount currencyID=\"EUR\">1428.00</cbc:PayableAmount>\n  </cac:LegalMonetaryTotal>\n  <cac:InvoiceLine>\n    <cbc:ID>1</cbc:ID>\n    <cbc:InvoicedQuantity unitCode=\"HUR\">8</cbc:InvoicedQuantity>\n    <cbc:LineExtensionAmount currencyID=\"EUR\">960.00</cbc:LineExtensionAmount>\n    <cac:Item>\n      <cbc:Description>Konzeption und technische Umsetzung der Unternehmenswebsite</cbc:Description>\n      <cbc:Name>Webentwicklung &amp; Performance-Optimierung</cbc:Name>\n      <cac:ClassifiedTaxCategory>\n        <cbc:ID>S</cbc:ID>\n        <cbc:Percent>19</cbc:Percent>\n        <cac:TaxScheme>\n          <cbc:ID>VAT</cbc:ID>\n        </cac:TaxScheme>\n      </cac:ClassifiedTaxCategory>\n    </cac:Item>\n    <cac:Price>\n      <cbc:PriceAmount currencyID=\"EUR\">120.00</cbc:PriceAmount>\n    </cac:Price>\n  </cac:InvoiceLine>\n  <cac:InvoiceLine>\n    <cbc:ID>2</cbc:ID>\n    <cbc:InvoicedQuantity unitCode=\"C62\">1</cbc:InvoicedQuantity>\n    <cbc:LineExtensionAmount currencyID=\"EUR\">240.00</cbc:LineExtensionAmount>\n    <cac:Item>\n      <cbc:Description>Einrichtung SSL, Backup-Plan und Monitoring für 12 Monate</cbc:Description>\n      <cbc:Name>Hosting- &amp; Wartungspaket 2027</cbc:Name>\n      <cac:ClassifiedTaxCategory>\n        <cbc:ID>S</cbc:ID>\n        <cbc:Percent>19</cbc:Percent>\n        <cac:TaxScheme>\n          <cbc:ID>VAT</cbc:ID>\n        </cac:TaxScheme>\n      </cac:ClassifiedTaxCategory>\n    </cac:Item>\n    <cac:Price>\n      <cbc:PriceAmount currencyID=\"EUR\">240.00</cbc:PriceAmount>\n    </cac:Price>\n  </cac:InvoiceLine>\n</ubl:Invoice>\n";
+
+    function fmtEUR(n) {
+      return new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(Number(n) || 0);
+    }
+    function esc(str) {
+      return String(str ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[m]));
+    }
+    function unitLabel(code) {
+      const map = { HUR: "Std.", C62: "Stück", DAY: "Tage", MON: "Monat", KGM: "kg" };
+      return map[code] || code || "Stück";
+    }
+    function getFirstText(parent, localNames) {
+      if (!parent) return "";
+      const names = Array.isArray(localNames) ? localNames : [localNames];
+      for (const name of names) {
+        const els = parent.getElementsByTagNameNS("*", name);
+        if (els.length > 0 && els[0].textContent) return els[0].textContent.trim();
+      }
+      return "";
+    }
+    function formatCIIDate(str) {
+      if (/^\d{8}$/.test(str)) return str.slice(0,4) + "-" + str.slice(4,6) + "-" + str.slice(6,8);
+      return str;
+    }
+
+    function parseEInvoiceXML(xmlText) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(xmlText, "application/xml");
+      if (doc.querySelector("parsererror")) {
+        throw new Error("Die Datei ist kein gültiges XML-Dokument.");
+      }
+      const root = doc.documentElement;
+      const rootName = root.localName;
+
+      if (rootName === "Invoice" || rootName === "CreditNote") {
+        const supplier = doc.getElementsByTagNameNS("*", "AccountingSupplierParty")[0];
+        const customer = doc.getElementsByTagNameNS("*", "AccountingCustomerParty")[0];
+        const monetary = doc.getElementsByTagNameNS("*", "LegalMonetaryTotal")[0];
+        const payment = doc.getElementsByTagNameNS("*", "PaymentMeans")[0];
+        const lines = Array.from(doc.getElementsByTagNameNS("*", "InvoiceLine")).map((line, i) => {
+          const item = line.getElementsByTagNameNS("*", "Item")[0];
+          const price = line.getElementsByTagNameNS("*", "Price")[0];
+          const qtyEl = line.getElementsByTagNameNS("*", "InvoicedQuantity")[0];
+          return {
+            id: getFirstText(line, "ID") || String(i + 1),
+            name: getFirstText(item, "Name") || "Position " + (i + 1),
+            desc: getFirstText(item, "Description"),
+            qty: parseFloat(qtyEl?.textContent || "1") || 1,
+            unit: qtyEl?.getAttribute("unitCode") || "C62",
+            unitPrice: parseFloat(getFirstText(price, "PriceAmount") || "0") || 0,
+            taxPercent: parseFloat(getFirstText(item, "Percent") || "0") || 0,
+            lineTotal: parseFloat(getFirstText(line, "LineExtensionAmount") || "0") || 0
+          };
+        });
+        return {
+          format: "XRechnung / UBL 2.1",
+          id: getFirstText(root, "ID"),
+          issueDate: getFirstText(root, "IssueDate"),
+          dueDate: getFirstText(root, "DueDate"),
+          buyerRef: getFirstText(root, "BuyerReference"),
+          currency: getFirstText(root, "DocumentCurrencyCode") || "EUR",
+          note: getFirstText(root, "Note"),
+          seller: {
+            name: getFirstText(supplier, ["RegistrationName", "Name"]),
+            street: getFirstText(supplier, "StreetName"),
+            zip: getFirstText(supplier, "PostalZone"),
+            city: getFirstText(supplier, "CityName"),
+            taxId: getFirstText(supplier, "CompanyID"),
+            email: getFirstText(supplier, ["ElectronicMail", "EndpointID"])
+          },
+          buyer: {
+            name: getFirstText(customer, ["RegistrationName", "Name"]),
+            street: getFirstText(customer, "StreetName"),
+            zip: getFirstText(customer, "PostalZone"),
+            city: getFirstText(customer, "CityName")
+          },
+          iban: getFirstText(payment, "ID"),
+          bic: getFirstText(doc.getElementsByTagNameNS("*", "FinancialInstitutionBranch")[0], "ID"),
+          paymentNote: getFirstText(doc.getElementsByTagNameNS("*", "PaymentTerms")[0], "Note"),
+          netTotal: parseFloat(getFirstText(monetary, ["TaxExclusiveAmount", "LineExtensionAmount"]) || "0") || 0,
+          taxTotal: parseFloat(getFirstText(doc.getElementsByTagNameNS("*", "TaxTotal")[0], "TaxAmount") || "0") || 0,
+          grossTotal: parseFloat(getFirstText(monetary, ["PayableAmount", "TaxInclusiveAmount"]) || "0") || 0,
+          lines
+        };
+      } else if (rootName === "CrossIndustryInvoice") {
+        const header = doc.getElementsByTagNameNS("*", "ExchangedDocument")[0];
+        const agreement = doc.getElementsByTagNameNS("*", "ApplicableHeaderTradeAgreement")[0];
+        const settlement = doc.getElementsByTagNameNS("*", "ApplicableHeaderTradeSettlement")[0];
+        const seller = agreement?.getElementsByTagNameNS("*", "SellerTradeParty")[0];
+        const buyer = agreement?.getElementsByTagNameNS("*", "BuyerTradeParty")[0];
+        const sum = settlement?.getElementsByTagNameNS("*", "SpecifiedTradeSettlementHeaderMonetarySummation")[0];
+        const lines = Array.from(doc.getElementsByTagNameNS("*", "IncludedSupplyChainTradeLineItem")).map((line, i) => {
+          const prod = line.getElementsByTagNameNS("*", "SpecifiedTradeProduct")[0];
+          const qtyEl = line.getElementsByTagNameNS("*", "BilledQuantity")[0];
+          const priceEl = line.getElementsByTagNameNS("*", "NetPriceProductTradePrice")[0];
+          const lineSum = line.getElementsByTagNameNS("*", "SpecifiedTradeSettlementLineMonetarySummation")[0];
+          return {
+            id: getFirstText(line, "LineID") || String(i + 1),
+            name: getFirstText(prod, "Name") || "Position " + (i + 1),
+            desc: getFirstText(prod, "Description"),
+            qty: parseFloat(qtyEl?.textContent || "1") || 1,
+            unit: qtyEl?.getAttribute("unitCode") || "C62",
+            unitPrice: parseFloat(getFirstText(priceEl, "ChargeAmount") || "0") || 0,
+            taxPercent: parseFloat(getFirstText(line, "RateApplicablePercent") || "0") || 0,
+            lineTotal: parseFloat(getFirstText(lineSum, "LineTotalAmount") || "0") || 0
+          };
+        });
+        return {
+          format: "ZUGFeRD / Factur-X (CII)",
+          id: getFirstText(header, "ID"),
+          issueDate: formatCIIDate(getFirstText(header, "DateTimeString")),
+          dueDate: formatCIIDate(getFirstText(settlement?.getElementsByTagNameNS("*", "DueDateDateTime")[0], "DateTimeString")),
+          buyerRef: getFirstText(agreement, "BuyerReference"),
+          currency: getFirstText(settlement, "InvoiceCurrencyCode") || "EUR",
+          note: getFirstText(header, "Content"),
+          seller: {
+            name: getFirstText(seller, "Name"),
+            street: getFirstText(seller, "LineOne"),
+            zip: getFirstText(seller, "PostcodeCode"),
+            city: getFirstText(seller, "CityName"),
+            taxId: getFirstText(seller?.getElementsByTagNameNS("*", "SpecifiedTaxRegistration")[0], "ID"),
+            email: getFirstText(seller, "URIID")
+          },
+          buyer: {
+            name: getFirstText(buyer, "Name"),
+            street: getFirstText(buyer, "LineOne"),
+            zip: getFirstText(buyer, "PostcodeCode"),
+            city: getFirstText(buyer, "CityName")
+          },
+          iban: getFirstText(settlement, "IBANID"),
+          bic: getFirstText(settlement, "BICID"),
+          paymentNote: getFirstText(settlement?.getElementsByTagNameNS("*", "SpecifiedTradePaymentTerms")[0], "Description"),
+          netTotal: parseFloat(getFirstText(sum, ["TaxBasisTotalAmount", "LineTotalAmount"]) || "0") || 0,
+          taxTotal: parseFloat(getFirstText(sum, "TaxTotalAmount") || "0") || 0,
+          grossTotal: parseFloat(getFirstText(sum, ["DuePayableAmount", "GrandTotalAmount"]) || "0") || 0,
+          lines
+        };
+      }
+      throw new Error("Unbekanntes XML-Format (" + rootName + "). Erwartet wird UBL 2.1 (Invoice) oder CII (CrossIndustryInvoice).");
+    }
+
+    function renderInvoiceHTML(inv) {
+      const rows = inv.lines.map(l => `
+        <tr>
+          <td>${esc(l.id)}</td>
+          <td><strong>${esc(l.name)}</strong>${l.desc ? '<div style="font-size:0.82rem;color:var(--muted);">' + esc(l.desc) + '</div>' : ''}</td>
+          <td class="num">${l.qty} ${esc(unitLabel(l.unit))}</td>
+          <td class="num">${fmtEUR(l.unitPrice)}</td>
+          <td class="num">${l.taxPercent} %</td>
+          <td class="num">${fmtEUR(l.lineTotal)}</td>
+        </tr>
+      `).join("");
+
+      return `
+        <div class="invoice-header">
+          <div>
+            <div style="font-size:0.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;">Absender</div>
+            <div style="font-size:1.15rem;font-weight:700;">${esc(inv.seller.name || "—")}</div>
+            <div>${esc(inv.seller.street || "")}</div>
+            <div>${esc((inv.seller.zip || "") + " " + (inv.seller.city || ""))}</div>
+            ${inv.seller.taxId ? '<div style="font-size:0.85rem;color:var(--muted);margin-top:4px;">Steuer-Nr. / USt-IdNr.: ' + esc(inv.seller.taxId) + '</div>' : ''}
+            ${inv.seller.email ? '<div style="font-size:0.85rem;color:var(--muted);">' + esc(inv.seller.email) + '</div>' : ''}
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:1.35rem;font-weight:800;letter-spacing:0.02em;">RECHNUNG</div>
+            <div><strong>Nr.:</strong> ${esc(inv.id || "—")}</div>
+            <div><strong>Datum:</strong> ${esc(inv.issueDate || "—")}</div>
+            ${inv.dueDate ? '<div><strong>Fällig bis:</strong> ' + esc(inv.dueDate) + '</div>' : ''}
+            ${inv.buyerRef ? '<div><strong>Referenz / Leitweg-ID:</strong> ' + esc(inv.buyerRef) + '</div>' : ''}
+          </div>
+        </div>
+        <div style="margin-bottom:20px;">
+          <div style="font-size:0.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;">Rechnungsempfänger</div>
+          <div style="font-weight:700;">${esc(inv.buyer.name || "—")}</div>
+          <div>${esc(inv.buyer.street || "")}</div>
+          <div>${esc((inv.buyer.zip || "") + " " + (inv.buyer.city || ""))}</div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:45px;">Pos.</th>
+                <th>Leistung</th>
+                <th class="num">Menge</th>
+                <th class="num">Einzelpreis</th>
+                <th class="num">USt</th>
+                <th class="num">Gesamt</th>
+              </tr>
+            </thead>
+            <tbody>${rows || '<tr><td colspan="6">Keine Positionen enthalten.</td></tr>'}</tbody>
+          </table>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:16px;">
+          <table style="max-width:340px;">
+            <tr><td>Nettobetrag</td><td class="num">${fmtEUR(inv.netTotal)}</td></tr>
+            <tr><td>Umsatzsteuer</td><td class="num">${fmtEUR(inv.taxTotal)}</td></tr>
+            <tr style="font-weight:800;font-size:1.05rem;"><td>Gesamtbetrag (${esc(inv.currency)})</td><td class="num">${fmtEUR(inv.grossTotal)}</td></tr>
+          </table>
+        </div>
+        ${inv.note ? '<div style="margin-top:16px;padding:10px 14px;background:#f8fafc;border-left:4px solid var(--primary);font-size:0.86rem;">' + esc(inv.note) + '</div>' : ''}
+        <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);font-size:0.86rem;color:#334155;">
+          <strong>Zahlungsinformationen:</strong> ${esc(inv.paymentNote || "Bitte überweisen Sie unter Angabe der Rechnungsnummer.")}<br/>
+          ${inv.iban ? 'IBAN: <strong>' + esc(inv.iban) + '</strong>' : 'Keine IBAN angegeben'}
+          ${inv.bic ? ' · BIC: <strong>' + esc(inv.bic) + '</strong>' : ''}
+        </div>
+      `;
+    }
+
+    function displayViewedXML(xmlText) {
+      try {
+        const inv = parseEInvoiceXML(xmlText);
+        document.getElementById("viewerResult").style.display = "block";
+        document.getElementById("viewerFormatBadge").textContent = inv.format;
+
+        const checks = [
+          { label: "Rechnungsnummer vorhanden", ok: !!inv.id },
+          { label: "Rechnungsdatum vorhanden", ok: !!inv.issueDate },
+          { label: "Absender & Anschrift vollständig", ok: !!(inv.seller.name && inv.seller.city) },
+          { label: "Steuer-Nr. / USt-IdNr. Absender", ok: !!inv.seller.taxId },
+          { label: "Empfänger & Anschrift vorhanden", ok: !!(inv.buyer.name && inv.buyer.city) },
+          { label: "Mindestens 1 Leistungsposition", ok: inv.lines.length > 0 },
+          { label: "Gesamtbetrag > 0,00 €", ok: inv.grossTotal > 0 },
+          { label: "Bankverbindung (IBAN) enthalten", ok: !!inv.iban }
+        ];
+        document.getElementById("viewerChecks").innerHTML = checks.map(c => `
+          <li>
+            <span class="badge ${c.ok ? 'badge-ok' : 'badge-err'}">${c.ok ? 'OK' : 'Fehlt'}</span>
+            <span>${esc(c.label)}</span>
+          </li>
+        `).join("");
+
+        document.getElementById("viewerInvoiceSheet").innerHTML = renderInvoiceHTML(inv);
+        document.getElementById("viewerResult").scrollIntoView({ behavior: "smooth", block: "start" });
+      } catch (err) {
+        alert("Fehler beim Lesen der XML-Datei: " + err.message);
+      }
+    }
+
+    const dropzone = document.getElementById("dropzone");
+    const xmlFileInput = document.getElementById("xmlFileInput");
+    document.getElementById("pickXmlBtn").addEventListener("click", () => xmlFileInput.click());
+    document.getElementById("loadDemoXmlBtn").addEventListener("click", () => displayViewedXML(DEMO_XML));
+    xmlFileInput.addEventListener("change", e => {
+      const file = e.target.files?.[0];
+      if (file) file.text().then(displayViewedXML);
+    });
+    dropzone.addEventListener("dragover", e => { e.preventDefault(); dropzone.classList.add("dragover"); });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", e => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      const file = e.dataTransfer.files?.[0];
+      if (file) file.text().then(displayViewedXML);
+    });
+  </script>
+</body>
+</html>

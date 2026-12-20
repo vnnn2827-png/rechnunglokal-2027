@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RechnungLokal 2027 – E-Rechnung &amp; EÜR Studio (100 % Lokal)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-soft: #ccfbf1;
+      --accent: #0284c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15,23,42,0.06), 0 4px 14px rgba(15,23,42,0.04);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .topbar {
+      background: #0f172a;
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+    .brand-badge {
+      background: var(--primary);
+      color: #fff;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      letter-spacing: 0.02em;
+    }
+    .privacy-pill {
+      font-size: 0.8rem;
+      color: #a7f3d0;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      padding: 14px 24px 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 16px 12px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+    .container {
+      max-width: 1200px;
+      margin: 24px auto 56px;
+      padding: 0 20px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 1.2rem;
+    }
+    .card h3 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      color: #1e293b;
+    }
+    .subtitle {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+    .field label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #334155;
+    }
+    input, select, textarea {
+      font: inherit;
+      font-size: 0.92rem;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      width: 100%;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(15, 118, 110, 0.25);
+      border-color: var(--primary);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border-color: #cbd5e1; }
+    .btn-secondary:hover { background: #e2e8f0; }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
+    .btn-danger:hover { background: #fecaca; }
+    .btn-sm { padding: 6px 10px; font-size: 0.82rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .dropzone {
+      border: 2px dashed #94a3b8;
+      border-radius: var(--radius);
+      padding: 28px 20px;
+      text-align: center;
+      background: var(--surface-2);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .dropzone.dragover {
+      border-color: var(--primary);
+      background: #f0fdfa;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .badge-ok { background: var(--ok-soft); color: var(--ok); }
+    .badge-warn { background: var(--warn-soft); color: var(--warn); }
+    .badge-err { background: var(--danger-soft); color: var(--danger); }
+    .badge-info { background: #e0f2fe; color: #0369a1; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      background: var(--surface-2);
+    }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-value { font-size: 1.55rem; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+    .invoice-sheet {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 28px;
+    }
+    .invoice-header {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 20px;
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+    }
+    .check-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 8px;
+    }
+    .check-list li {
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--border);
+    }
+    .chart-bars {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 8px;
+      align-items: end;
+      height: 160px;
+      padding-top: 16px;
+    }
+    .bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      gap: 4px;
+    }
+    .bar-pair {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 120px;
+      width: 100%;
+      justify-content: center;
+    }
+    .bar-in { width: 10px; background: #0f766e; border-radius: 4px 4px 0 0; min-height: 2px; }
+    .bar-out { width: 10px; background: #f97316; border-radius: 4px 4px 0 0; min-height: 2px; }
+    .bar-lbl { font-size: 0.72rem; color: var(--muted); }
+    .notice {
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      padding: 12px 14px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.86rem;
+      color: #334155;
+      margin-top: 14px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 999;
+    }
+    .toast.show { opacity: 1; }
+    @media print {
+      .topbar, .nav-tabs, .no-print { display: none !important; }
+      body { background: #fff; }
+      .container { margin: 0; padding: 0; max-width: 100%; }
+      .card { border: none; box-shadow: none; padding: 0; }
+      .invoice-sheet { border: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="brand">
+      <span>RechnungLokal 2027</span>
+      <span class="brand-badge">Pro Edition</span>
+    </div>
+    <div class="privacy-pill">100 % Offline im Browser · Keine Cloud · Keine Datenweitergabe</div>
+  </header>
+
+  <nav class="nav-tabs no-print" role="tablist">
+    <button class="tab-btn active" data-tab="viewer">1. E-Rechnung Viewer &amp; Prüfer</button>
+    <button class="tab-btn" data-tab="generator">2. Rechnungs- &amp; XRechnung-Generator</button>
+    <button class="tab-btn" data-tab="euer">3. EÜR 2027 &amp; § 19 UStG Tracker</button>
+    <button class="tab-btn" data-tab="backup">4. Einstellungen &amp; Backup</button>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: E-RECHNUNG VIEWER -->
+    <section id="tab-viewer" class="tab-panel active">
+      <div class="card no-print">
+        <h2>E-Rechnung Viewer &amp; Pflichtfeld-Prüfer (XRechnung / ZUGFeRD XML)</h2>
+        <p class="subtitle">Lies eingehende EN-16931-XML-Rechnungen (UBL 2.1 &amp; CII/ZUGFeRD) sofort im Browser, prüfe alle § 14 UStG-Pflichtfelder, drucke sie als PDF oder übernehme sie mit 1 Klick in deine EÜR 2027.</p>
+        <div id="dropzone" class="dropzone">
+          <p style="margin:0 0 10px;font-weight:600;">XML-E-Rechnung hierher ziehen oder Datei auswählen</p>
+          <p style="margin:0 0 14px;font-size:0.85rem;color:var(--muted);">Unterstützt XRechnung (UBL 2.1) &amp; ZUGFeRD / Factur-X (CrossIndustryInvoice XML)</p>
+          <input type="file" id="xmlFileInput" accept=".xml,text/xml,application/xml" style="display:none" />
+          <div class="actions" style="justify-content:center;">
+            <button class="btn btn-primary" id="pickXmlBtn" type="button">XML-Datei öffnen</button>
+            <button class="btn btn-secondary" id="loadDemoXmlBtn" type="button">Demo-XRechnung laden</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="viewerResult" style="display:none;">
+        <div class="card no-print">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+            <div>
+              <h3 style="margin:0;">Pflichtfeld-Prüfung (§ 14 UStG / EN 16931)</h3>
+              <span id="viewerFormatBadge" class="badge badge-info" style="margin-top:6px;">Format</span>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary" id="importViewerToEuerBtn" type="button">In EÜR 2027 als Ausgabe buchen</button>
+              <button class="btn btn-secondary" onclick="window.print()" type="button">Als PDF drucken</button>
+            </div>
+          </div>
+          <ul id="viewerChecks" class="check-list"></ul>
+        </div>
+
+        <div class="invoice-sheet" id="viewerInvoiceSheet"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: RECHNUNGS- & XRECHNUNG-GENERATOR -->
+    <section id="tab-generator" class="tab-panel">
+      <div class="grid-2 no-print">
+        <div class="card">
+          <h3>Rechnungsdetails &amp; Steuerstatus</h3>
+          <div class="grid-2">
+            <div class="field">
+              <label for="genTaxMode">Steuerstatus</label>
+              <select id="genTaxMode">
+                <option value="kleinunternehmer">Kleinunternehmer (§ 19 UStG – 0 % USt)</option>
+                <option value="regel">Regelbesteuerung (mit 19 % / 7 % USt)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="genNumber">Rechnungsnummer</label>
+              <input id="genNumber" value="RE-2027-0001" />
+            </div>
+            <div class="field">
+              <label for="genIssueDate">Rechnungsdatum</label>
+              <input id="genIssueDate" type="date" />
+            </div>
+            <div class="field">
+              <label for="genDueDate">Fälligkeitsdatum</label>
+              <input id="genDueDate" type="date" />
+            </div>
+            <div class="field">
+              <label for="genBuyerRef">Käuferreferenz / Leitweg-ID (optional)</label>
+              <input id="genBuyerRef" placeholder="z. B. 04011000-12345-67 oder Projekt-ID" />
+            </div>
+            <div class="field">
+              <label for="genPaymentNote">Zahlungsbedingung</label>
+              <input id="genPaymentNote" value="Zahlbar innerhalb von 14 Tagen ohne Abzug." />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Empfänger (Kunde)</h3>
+          <div class="field">
+            <label for="custName">Firmenname / Name</label>
+            <input id="custName" placeholder="Muster GmbH" value="Beispiel Kunde GmbH" />
+          </div>
+          <div class="field">
+            <label for="custStreet">Straße &amp; Hausnummer</label>
+            <input id="custStreet" placeholder="Hauptstraße 10" value="Bahnhofstraße 15" />
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="custZip">PLZ</label>
+              <input id="custZip" placeholder="30159" value="30159" />
+            </div>
+            <div class="field">
+              <label for="custCity">Ort</label>
+              <input id="custCity" placeholder="Hannover" value="Hannover" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="custEmail">E-Mail (für XRechnung Endpoint)</label>
+            <input id="custEmail" placeholder="buchhaltung@kunde.de" value="buchhaltung@kunde.example" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card no-print">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <h3 style="margin:0;">Rechnungspositionen (unbegrenzt)</h3>
+          <button class="btn btn-secondary btn-sm" id="addLineBtn" type="button">+ Position hinzufügen</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th style="min-width:200px;">Bezeichnung</th>
+                <th style="min-width:180px;">Beschreibung (optional)</th>
+                <th style="width:85px;">Menge</th>
+                <th style="width:105px;">Einheit</th>
+                <th style="width:115px;">Einzelpreis (€)</th>
+                <th style="width:95px;" class="tax-col">USt (%)</th>
+                <th style="width:110px;" class="num">Summe (€)</th>
+                <th style="width:50px;"></th>
+              </tr>
+            </thead>
+            <tbody id="genLinesBody"></tbody>
+          </table>
+        </div>
+        <div class="actions" style="margin-top:16px;justify-content:space-between;">
+          <div class="actions">
+            <button class="btn btn-primary" id="downloadXRechnungBtn" type="button">XRechnung (.xml) herunterladen</button>
+            <button class="btn btn-secondary" onclick="window.print()" type="button">Rechnung drucken / als PDF speichern</button>
+            <button class="btn btn-secondary" id="bookGenToEuerBtn" type="button">In EÜR 2027 als Einnahme buchen</button>
+          </div>
+          <span style="font-size:0.84rem;color:var(--muted);">Absenderdaten unter „4. Einstellungen &amp; Backup“ anpassbar.</span>
+        </div>
+      </div>
+
+      <div class="invoice-sheet" id="genPreviewSheet"></div>
+    </section>
+
+    <!-- TAB 3: EÜR 2027 & KLEINUNTERNEHMER-TRACKER -->
+    <section id="tab-euer" class="tab-panel">
+      <div class="grid-4" style="margin-bottom:20px;">
+        <div class="kpi-card">
+          <div class="kpi-label">Betriebseinnahmen 2027</div>
+          <div class="kpi-value" id="kpiIncome" style="color:var(--primary);">0,00 €</div>
+          <div class="kpi-sub" id="kpiIncomeCount">0 Buchungen</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Betriebsausgaben 2027</div>
+          <div class="kpi-value" id="kpiExpense" style="color:#c2410c;">0,00 €</div>
+          <div class="kpi-sub" id="kpiExpenseCount">0 Buchungen</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Vorläufiger Gewinn (EÜR)</div>
+          <div class="kpi-value" id="kpiProfit">0,00 €</div>
+          <div class="kpi-sub">Einnahmen minus Ausgaben</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">§ 19 UStG Grenze (25.000 €)</div>
+          <div class="kpi-value" id="kpiLimitPct">0 %</div>
+          <div class="progress-bar"><div class="progress-fill" id="kpiLimitBar" style="width:0%"></div></div>
+          <div class="kpi-sub" id="kpiLimitText">25.000 € Richtwert / 100.000 € Sofortgrenze</div>
+        </div>
+      </div>
+
+      <div class="grid-2 no-print">
+        <div class="card">
+          <h3>Neue EÜR-Buchung erfassen</h3>
+          <div class="grid-2">
+            <div class="field">
+              <label for="txDate">Datum</label>
+              <input id="txDate" type="date" />
+            </div>
+            <div class="field">
+              <label for="txType">Art</label>
+              <select id="txType">
+                <option value="income">Einnahme</option>
+                <option value="expense">Ausgabe</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="txDocNo">Beleg- / Rechnungs-Nr.</label>
+              <input id="txDocNo" placeholder="z. B. RE-2027-0001" />
+            </div>
+            <div class="field">
+              <label for="txAmount">Betrag Brutto (€)</label>
+              <input id="txAmount" type="number" step="0.01" min="0" placeholder="0.00" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="txCategory">EÜR-Kategorie</label>
+            <select id="txCategory">
+              <option value="Betriebseinnahmen (§ 19 UStG)">Betriebseinnahmen (§ 19 UStG)</option>
+              <option value="Umsatzsteuerpflichtige Einnahmen">Umsatzsteuerpflichtige Einnahmen</option>
+              <option value="Software, Hosting &amp; Cloud-Tools">Software, Hosting &amp; Cloud-Tools</option>
+              <option value="Bürobedarf &amp; Arbeitsmittel">Bürobedarf &amp; Arbeitsmittel</option>
+              <option value="Fremdleistungen &amp; Subunternehmer">Fremdleistungen &amp; Subunternehmer</option>
+              <option value="Werbung &amp; Marketing">Werbung &amp; Marketing</option>
+              <option value="Telekommunikation &amp; Internet">Telekommunikation &amp; Internet</option>
+              <option value="Reise- &amp; Fahrtkosten">Reise- &amp; Fahrtkosten</option>
+              <option value="Fortbildung &amp; Fachliteratur">Fortbildung &amp; Fachliteratur</option>
+              <option value="Sonstige Betriebsausgaben">Sonstige Betriebsausgaben</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="txDesc">Beschreibung / Geschäftspartner</label>
+            <input id="txDesc" placeholder="z. B. Webdesign-Auftrag Beispiel Kunde GmbH" />
+          </div>
+          <button class="btn btn-primary" id="addTxBtn" type="button">Buchung speichern</button>
+        </div>
+
+        <div class="card">
+          <h3>Monatsübersicht 2027</h3>
+          <p class="subtitle" style="margin-bottom:6px;">Grün = Einnahmen · Orange = Ausgaben</p>
+          <div class="chart-bars" id="euerChart"></div>
+          <div style="margin-top:16px;">
+            <h3 style="margin-bottom:8px;">Summen nach EÜR-Kategorie</h3>
+            <div style="max-height:175px;overflow-y:auto;">
+              <table>
+                <thead><tr><th>Kategorie</th><th class="num">Summe (€)</th></tr></thead>
+                <tbody id="euerCatBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <h3 style="margin:0;">Buchungsjournal 2027</h3>
+          <div class="actions no-print">
+            <button class="btn btn-primary btn-sm" id="exportCsvBtn" type="button">Excel-Export (.csv)</button>
+            <button class="btn btn-secondary btn-sm" id="loadDemoEuerBtn" type="button">Beispielbuchungen laden</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Datum</th>
+                <th>Beleg-Nr.</th>
+                <th>Art</th>
+                <th>Kategorie</th>
+                <th>Beschreibung</th>
+                <th class="num">Betrag (€)</th>
+                <th class="no-print" style="width:60px;"></th>
+              </tr>
+            </thead>
+            <tbody id="euerTableBody"></tbody>
+          </table>
+        </div>
+        <div class="notice">
+          <strong>Wichtiger Hinweis:</strong> Dieses Tool unterstützt dich bei der laufenden Dokumentation deiner Einnahmen und Ausgaben sowie beim Lesen und Erstellen von E-Rechnungen. Es ersetzt keine individuelle Steuer- oder Rechtsberatung. Die verbindliche Abgabe der Anlage EÜR erfolgt über ELSTER oder deinen Steuerberater.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: EINSTELLUNGEN & BACKUP -->
+    <section id="tab-backup" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Eigene Absenderdaten (für Rechnungen &amp; XRechnung)</h3>
+          <p class="subtitle">Werden ausschließlich lokal in deinem Browser gespeichert.</p>
+          <div class="field"><label for="setName">Firmenname / Vor- &amp; Nachname</label><input id="setName" /></div>
+          <div class="field"><label for="setStreet">Straße &amp; Hausnummer</label><input id="setStreet" /></div>
+          <div class="grid-2">
+            <div class="field"><label for="setZip">PLZ</label><input id="setZip" /></div>
+            <div class="field"><label for="setCity">Ort</label><input id="setCity" /></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label for="setTaxId">Steuernummer oder USt-IdNr.</label><input id="setTaxId" placeholder="z. B. 25/123/45678 oder DE123456789" /></div>
+            <div class="field"><label for="setEmail">E-Mail</label><input id="setEmail" /></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label for="setIban">IBAN</label><input id="setIban" placeholder="DE..." /></div>
+            <div class="field"><label for="setBic">BIC</label><input id="setBic" placeholder="z. B. COBADEFFXXX" /></div>
+          </div>
+          <div class="field"><label for="setPhone">Telefon (optional)</label><input id="setPhone" /></div>
+          <button class="btn btn-primary" id="saveSettingsBtn" type="button">Absenderdaten speichern</button>
+        </div>
+
+        <div class="card">
+          <h3>Datensicherung (JSON-Backup)</h3>
+          <p class="subtitle">Da RechnungLokal 2027 keine Cloud nutzt, gehören alle Daten dir. Sichere deine Einstellungen und EÜR-Buchungen regelmäßig als JSON-Datei.</p>
+          <div class="actions" style="margin-bottom:18px;">
+            <button class="btn btn-primary" id="exportJsonBtn" type="button">Vollständiges Backup (.json) laden</button>
+            <button class="btn btn-secondary" id="importJsonBtn" type="button">Backup (.json) wiederherstellen</button>
+            <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none" />
+          </div>
+          <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;" />
+          <h3 style="color:var(--danger);">Daten zurücksetzen</h3>
+          <p class="subtitle">Löscht alle lokal gespeicherten EÜR-Buchungen aus diesem Browser.</p>
+          <button class="btn btn-danger" id="clearEuerBtn" type="button">Alle EÜR-Buchungen löschen</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEYS = {
+      settings: "rechnunglokal_2027_settings_v1",
+      euer: "rechnunglokal_2027_euer_v1"
+    };
+
+    const DEMO_XML = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<ubl:Invoice xmlns:ubl=\"urn:oasis:names:specification:ubl:schema:xsd:Invoice-2\"\n             xmlns:cac=\"urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2\"\n             xmlns:cbc=\"urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2\">\n  <cbc:CustomizationID>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</cbc:CustomizationID>\n  <cbc:ProfileID>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</cbc:ProfileID>\n  <cbc:ID>RE-2027-0042</cbc:ID>\n  <cbc:IssueDate>2027-01-15</cbc:IssueDate>\n  <cbc:DueDate>2027-01-29</cbc:DueDate>\n  <cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>\n  <cbc:Note>Vielen Dank für Ihren Auftrag. Bitte überweisen Sie den Betrag unter Angabe der Rechnungsnummer.</cbc:Note>\n  <cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>\n  <cbc:BuyerReference>04011000-12345-67</cbc:BuyerReference>\n  <cac:AccountingSupplierParty>\n    <cac:Party>\n      <cbc:EndpointID schemeID=\"EM\">abrechnung@nordlicht-web.example</cbc:EndpointID>\n      <cac:PartyName>\n        <cbc:Name>Nordlicht Webstudio GmbH</cbc:Name>\n      </cac:PartyName>\n      <cac:PostalAddress>\n        <cbc:StreetName>Lister Meile 48</cbc:StreetName>\n        <cbc:CityName>Hannover</cbc:CityName>\n        <cbc:PostalZone>30161</cbc:PostalZone>\n        <cac:Country>\n          <cbc:IdentificationCode>DE</cbc:IdentificationCode>\n        </cac:Country>\n      </cac:PostalAddress>\n      <cac:PartyTaxScheme>\n        <cbc:CompanyID>DE298765432</cbc:CompanyID>\n        <cac:TaxScheme>\n          <cbc:ID>VAT</cbc:ID>\n        </cac:TaxScheme>\n      </cac:PartyTaxScheme>\n      <cac:PartyLegalEntity>\n        <cbc:RegistrationName>Nordlicht Webstudio GmbH</cbc:RegistrationName>\n      </cac:PartyLegalEntity>\n      <cac:Contact>\n        <cbc:Name>Hannah Weber</cbc:Name>\n        <cbc:Telephone>+49 511 123456</cbc:Telephone>\n        <cbc:ElectronicMail>abrechnung@nordlicht-web.example</cbc:ElectronicMail>\n      </cac:Contact>\n    </cac:Party>\n  </cac:AccountingSupplierParty>\n  <cac:AccountingCustomerParty>\n    <cac:Party>\n      <cbc:EndpointID schemeID=\"EM\">buchhaltung@mustermann-beratung.example</cbc:EndpointID>\n      <cac:PartyName>\n        <cbc:Name>Max Mustermann Beratung</cbc:Name>\n      </cac:PartyName>\n      <cac:PostalAddress>\n        <cbc:StreetName>Georgstraße 12</cbc:StreetName>\n        <cbc:CityName>Hannover</cbc:CityName>\n        <cbc:PostalZone>30159</cbc:PostalZone>\n        <cac:Country>\n          <cbc:IdentificationCode>DE</cbc:IdentificationCode>\n        </cac:Country>\n      </cac:PostalAddress>\n      <cac:PartyLegalEntity>\n        <cbc:RegistrationName>Max Mustermann Beratung</cbc:RegistrationName>\n      </cac:PartyLegalEntity>\n    </cac:Party>\n  </cac:AccountingCustomerParty>\n  <cac:PaymentMeans>\n    <cbc:PaymentMeansCode>58</cbc:PaymentMeansCode>\n    <cac:PayeeFinancialAccount>\n      <cbc:ID>DE89370400440532013000</cbc:ID>\n      <cbc:Name>Nordlicht Webstudio GmbH</cbc:Name>\n      <cac:FinancialInstitutionBranch>\n        <cbc:ID>COBADEFFXXX</cbc:ID>\n      </cac:FinancialInstitutionBranch>\n    </cac:PayeeFinancialAccount>\n  </cac:PaymentMeans>\n  <cac:PaymentTerms>\n    <cbc:Note>Zahlbar innerhalb von 14 Tagen ohne Abzug.</cbc:Note>\n  </cac:PaymentTerms>\n  <cac:TaxTotal>\n    <cbc:TaxAmount currencyID=\"EUR\">228.00</cbc:TaxAmount>\n    <cac:TaxSubtotal>\n      <cbc:TaxableAmount currencyID=\"EUR\">1200.00</cbc:TaxableAmount>\n      <cbc:TaxAmount currencyID=\"EUR\">228.00</cbc:TaxAmount>\n      <cac:TaxCategory>\n        <cbc:ID>S</cbc:ID>\n        <cbc:Percent>19</cbc:Percent>\n        <cac:TaxScheme>\n          <cbc:ID>VAT</cbc:ID>\n        </cac:TaxScheme>\n      </cac:TaxCategory>\n    </cac:TaxSubtotal>\n  </cac:TaxTotal>\n  <cac:LegalMonetaryTotal>\n    <cbc:LineExtensionAmount currencyID=\"EUR\">1200.00</cbc:LineExtensionAmount>\n    <cbc:TaxExclusiveAmount currencyID=\"EUR\">1200.00</cbc:TaxExclusiveAmount>\n    <cbc:TaxInclusiveAmount currencyID=\"EUR\">1428.00</cbc:TaxInclusiveAmount>\n    <cbc:PayableAmount currencyID=\"EUR\">1428.00</cbc:PayableAmount>\n  </cac:LegalMonetaryTotal>\n  <cac:InvoiceLine>\n    <cbc:ID>1</cbc:ID>\n    <cbc:InvoicedQuantity unitCode=\"HUR\">8</cbc:InvoicedQuantity>\n    <cbc:LineExtensionAmount currencyID=\"EUR\">960.00</cbc:LineExtensionAmount>\n    <cac:Item>\n      <cbc:Description>Konzeption und technische Umsetzung der Unternehmenswebsite</cbc:Description>\n      <cbc:Name>Webentwicklung &amp; Performance-Optimierung</cbc:Name>\n      <cac:ClassifiedTaxCategory>\n        <cbc:ID>S</cbc:ID>\n        <cbc:Percent>19</cbc:Percent>\n        <cac:TaxScheme>\n          <cbc:ID>VAT</cbc:ID>\n        </cac:TaxScheme>\n      </cac:ClassifiedTaxCategory>\n    </cac:Item>\n    <cac:Price>\n      <cbc:PriceAmount currencyID=\"EUR\">120.00</cbc:PriceAmount>\n    </cac:Price>\n  </cac:InvoiceLine>\n  <cac:InvoiceLine>\n    <cbc:ID>2</cbc:ID>\n    <cbc:InvoicedQuantity unitCode=\"C62\">1</cbc:InvoicedQuantity>\n    <cbc:LineExtensionAmount currencyID=\"EUR\">240.00</cbc:LineExtensionAmount>\n    <cac:Item>\n      <cbc:Description>Einrichtung SSL, Backup-Plan und Monitoring für 12 Monate</cbc:Description>\n      <cbc:Name>Hosting- &amp; Wartungspaket 2027</cbc:Name>\n      <cac:ClassifiedTaxCategory>\n        <cbc:ID>S</cbc:ID>\n        <cbc:Percent>19</cbc:Percent>\n        <cac:TaxScheme>\n          <cbc:ID>VAT</cbc:ID>\n        </cac:TaxScheme>\n      </cac:ClassifiedTaxCategory>\n    </cac:Item>\n    <cac:Price>\n      <cbc:PriceAmount currencyID=\"EUR\">240.00</cbc:PriceAmount>\n    </cac:Price>\n  </cac:InvoiceLine>\n</ubl:Invoice>\n";
+
+    const defaultSettings = {
+      name: "Mein Studio – Vorname Nachname",
+      street: "Musterstraße 1",
+      zip: "30159",
+      city: "Hannover",
+      taxId: "25/123/45678",
+      email: "hallo@mein-studio.example",
+      iban: "DE89370400440532013000",
+      bic: "COBADEFFXXX",
+      phone: "+49 511 000000"
+    };
+
+    let settings = loadJSON(STORAGE_KEYS.settings, defaultSettings);
+    let euerEntries = loadJSON(STORAGE_KEYS.euer, []);
+    let currentViewedInvoice = null;
+    let genLines = [
+      { name: "Beratung & Umsetzung", desc: "Projektpaket Januar 2027", qty: 5, unit: "HUR", price: 95, tax: 19 },
+      { name: "Einrichtung & Dokumentation", desc: "Übergabe inkl. Leitfaden", qty: 1, unit: "C62", price: 180, tax: 19 }
+    ];
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : structuredClone(fallback);
+      } catch {
+        return structuredClone(fallback);
+      }
+    }
+    function saveJSON(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+    }
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2600);
+    }
+    function fmtEUR(n) {
+      return new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(Number(n) || 0);
+    }
+    function esc(str) {
+      return String(str ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[m]));
+    }
+    function xmlEsc(str) {
+      return String(str ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&apos;" }[m]));
+    }
+    function todayISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+    function addDaysISO(iso, days) {
+      const d = new Date(iso + "T00:00:00");
+      d.setDate(d.getDate() + days);
+      return d.toISOString().slice(0, 10);
+    }
+    function unitLabel(code) {
+      const map = { HUR: "Std.", C62: "Stück", DAY: "Tage", MON: "Monat", KGM: "kg" };
+      return map[code] || code || "Stück";
+    }
+
+    // Tab navigation
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // ---------------- TAB 1: XML VIEWER (UBL 2.1 + CII/ZUGFeRD) ----------------
+    function getFirstText(parent, localNames) {
+      if (!parent) return "";
+      const names = Array.isArray(localNames) ? localNames : [localNames];
+      for (const name of names) {
+        const els = parent.getElementsByTagNameNS("*", name);
+        if (els.length > 0 && els[0].textContent) return els[0].textContent.trim();
+      }
+      return "";
+    }
+    function getDirectChild(parent, localName) {
+      if (!parent) return null;
+      for (const child of parent.children) {
+        if (child.localName === localName) return child;
+      }
+      return null;
+    }
+    function formatCIIDate(str) {
+      if (/^\d{8}$/.test(str)) return str.slice(0,4) + "-" + str.slice(4,6) + "-" + str.slice(6,8);
+      return str;
+    }
+
+    function parseEInvoiceXML(xmlText) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(xmlText, "application/xml");
+      if (doc.querySelector("parsererror")) {
+        throw new Error("Die Datei ist kein gültiges XML-Dokument.");
+      }
+      const root = doc.documentElement;
+      const rootName = root.localName;
+
+      if (rootName === "Invoice" || rootName === "CreditNote") {
+        // UBL 2.1 (XRechnung)
+        const supplier = doc.getElementsByTagNameNS("*", "AccountingSupplierParty")[0];
+        const customer = doc.getElementsByTagNameNS("*", "AccountingCustomerParty")[0];
+        const monetary = doc.getElementsByTagNameNS("*", "LegalMonetaryTotal")[0];
+        const payment = doc.getElementsByTagNameNS("*", "PaymentMeans")[0];
+        const lines = Array.from(doc.getElementsByTagNameNS("*", "InvoiceLine")).map((line, i) => {
+          const item = line.getElementsByTagNameNS("*", "Item")[0];
+          const price = line.getElementsByTagNameNS("*", "Price")[0];
+          const qtyEl = line.getElementsByTagNameNS("*", "InvoicedQuantity")[0];
+          return {
+            id: getFirstText(line, "ID") || String(i + 1),
+            name: getFirstText(item, "Name") || "Position " + (i + 1),
+            desc: getFirstText(item, "Description"),
+            qty: parseFloat(qtyEl?.textContent || "1") || 1,
+            unit: qtyEl?.getAttribute("unitCode") || "C62",
+            unitPrice: parseFloat(getFirstText(price, "PriceAmount") || "0") || 0,
+            taxPercent: parseFloat(getFirstText(item, "Percent") || "0") || 0,
+            lineTotal: parseFloat(getFirstText(line, "LineExtensionAmount") || "0") || 0
+          };
+        });
+        return {
+          format: "XRechnung / UBL 2.1",
+          id: getFirstText(root, "ID"),
+          issueDate: getFirstText(root, "IssueDate"),
+          dueDate: getFirstText(root, "DueDate"),
+          buyerRef: getFirstText(root, "BuyerReference"),
+          currency: getFirstText(root, "DocumentCurrencyCode") || "EUR",
+          note: getFirstText(root, "Note"),
+          seller: {
+            name: getFirstText(supplier, ["RegistrationName", "Name"]),
+            street: getFirstText(supplier, "StreetName"),
+            zip: getFirstText(supplier, "PostalZone"),
+            city: getFirstText(supplier, "CityName"),
+            taxId: getFirstText(supplier, "CompanyID"),
+            email: getFirstText(supplier, ["ElectronicMail", "EndpointID"])
+          },
+          buyer: {
+            name: getFirstText(customer, ["RegistrationName", "Name"]),
+            street: getFirstText(customer, "StreetName"),
+            zip: getFirstText(customer, "PostalZone"),
+            city: getFirstText(customer, "CityName"),
+            email: getFirstText(customer, ["ElectronicMail", "EndpointID"])
+          },
+          iban: getFirstText(payment, "ID"),
+          bic: getFirstText(doc.getElementsByTagNameNS("*", "FinancialInstitutionBranch")[0], "ID"),
+          paymentNote: getFirstText(doc.getElementsByTagNameNS("*", "PaymentTerms")[0], "Note"),
+          netTotal: parseFloat(getFirstText(monetary, ["TaxExclusiveAmount", "LineExtensionAmount"]) || "0") || 0,
+          taxTotal: parseFloat(getFirstText(doc.getElementsByTagNameNS("*", "TaxTotal")[0], "TaxAmount") || "0") || 0,
+          grossTotal: parseFloat(getFirstText(monetary, ["PayableAmount", "TaxInclusiveAmount"]) || "0") || 0,
+          lines
+        };
+      } else if (rootName === "CrossIndustryInvoice") {
+        // CII / ZUGFeRD / Factur-X
+        const header = doc.getElementsByTagNameNS("*", "ExchangedDocument")[0];
+        const agreement = doc.getElementsByTagNameNS("*", "ApplicableHeaderTradeAgreement")[0];
+        const settlement = doc.getElementsByTagNameNS("*", "ApplicableHeaderTradeSettlement")[0];
+        const seller = agreement?.getElementsByTagNameNS("*", "SellerTradeParty")[0];
+        const buyer = agreement?.getElementsByTagNameNS("*", "BuyerTradeParty")[0];
+        const sum = settlement?.getElementsByTagNameNS("*", "SpecifiedTradeSettlementHeaderMonetarySummation")[0];
+        const lines = Array.from(doc.getElementsByTagNameNS("*", "IncludedSupplyChainTradeLineItem")).map((line, i) => {
+          const prod = line.getElementsByTagNameNS("*", "SpecifiedTradeProduct")[0];
+          const qtyEl = line.getElementsByTagNameNS("*", "BilledQuantity")[0];
+          const priceEl = line.getElementsByTagNameNS("*", "NetPriceProductTradePrice")[0];
+          const lineSum = line.getElementsByTagNameNS("*", "SpecifiedTradeSettlementLineMonetarySummation")[0];
+          return {
+            id: getFirstText(line, "LineID") || String(i + 1),
+            name: getFirstText(prod, "Name") || "Position " + (i + 1),
+            desc: getFirstText(prod, "Description"),
+            qty: parseFloat(qtyEl?.textContent || "1") || 1,
+            unit: qtyEl?.getAttribute("unitCode") || "C62",
+            unitPrice: parseFloat(getFirstText(priceEl, "ChargeAmount") || "0") || 0,
+            taxPercent: parseFloat(getFirstText(line, "RateApplicablePercent") || "0") || 0,
+            lineTotal: parseFloat(getFirstText(lineSum, "LineTotalAmount") || "0") || 0
+          };
+        });
+        return {
+          format: "ZUGFeRD / Factur-X (CII)",
+          id: getFirstText(header, "ID"),
+          issueDate: formatCIIDate(getFirstText(header, "DateTimeString")),
+          dueDate: formatCIIDate(getFirstText(settlement?.getElementsByTagNameNS("*", "DueDateDateTime")[0], "DateTimeString")),
+          buyerRef: getFirstText(agreement, "BuyerReference"),
+          currency: getFirstText(settlement, "InvoiceCurrencyCode") || "EUR",
+          note: getFirstText(header, "Content"),
+          seller: {
+            name: getFirstText(seller, "Name"),
+            street: getFirstText(seller, "LineOne"),
+            zip: getFirstText(seller, "PostcodeCode"),
+            city: getFirstText(seller, "CityName"),
+            taxId: getFirstText(seller?.getElementsByTagNameNS("*", "SpecifiedTaxRegistration")[0], "ID"),
+            email: getFirstText(seller, "URIID")
+          },
+          buyer: {
+            name: getFirstText(buyer, "Name"),
+            street: getFirstText(buyer, "LineOne"),
+            zip: getFirstText(buyer, "PostcodeCode"),
+            city: getFirstText(buyer, "CityName"),
+            email: getFirstText(buyer, "URIID")
+          },
+          iban: getFirstText(settlement, "IBANID"),
+          bic: getFirstText(settlement, "BICID"),
+          paymentNote: getFirstText(settlement?.getElementsByTagNameNS("*", "SpecifiedTradePaymentTerms")[0], "Description"),
+          netTotal: parseFloat(getFirstText(sum, ["TaxBasisTotalAmount", "LineTotalAmount"]) || "0") || 0,
+          taxTotal: parseFloat(getFirstText(sum, "TaxTotalAmount") || "0") || 0,
+          grossTotal: parseFloat(getFirstText(sum, ["DuePayableAmount", "GrandTotalAmount"]) || "0") || 0,
+          lines
+        };
+      }
+      throw new Error("Unbekanntes XML-Format (" + rootName + "). Erwartet wird UBL 2.1 (Invoice) oder CII (CrossIndustryInvoice).");
+    }
+
+    function renderInvoiceHTML(inv) {
+      const rows = inv.lines.map(l => `
+        <tr>
+          <td>${esc(l.id)}</td>
+          <td><strong>${esc(l.name)}</strong>${l.desc ? '<div style="font-size:0.82rem;color:var(--muted);">' + esc(l.desc) + '</div>' : ''}</td>
+          <td class="num">${l.qty} ${esc(unitLabel(l.unit))}</td>
+          <td class="num">${fmtEUR(l.unitPrice)}</td>
+          <td class="num">${l.taxPercent} %</td>
+          <td class="num">${fmtEUR(l.lineTotal)}</td>
+        </tr>
+      `).join("");
+
+      return `
+        <div class="invoice-header">
+          <div>
+            <div style="font-size:0.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;">Absender</div>
+            <div style="font-size:1.15rem;font-weight:700;">${esc(inv.seller.name || "—")}</div>
+            <div>${esc(inv.seller.street || "")}</div>
+            <div>${esc((inv.seller.zip || "") + " " + (inv.seller.city || ""))}</div>
+            ${inv.seller.taxId ? '<div style="font-size:0.85rem;color:var(--muted);margin-top:4px;">Steuer-Nr. / USt-IdNr.: ' + esc(inv.seller.taxId) + '</div>' : ''}
+            ${inv.seller.email ? '<div style="font-size:0.85rem;color:var(--muted);">' + esc(inv.seller.email) + '</div>' : ''}
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:1.4rem;font-weight:800;letter-spacing:0.02em;">RECHNUNG</div>
+            <div><strong>Nr.:</strong> ${esc(inv.id || "—")}</div>
+            <div><strong>Datum:</strong> ${esc(inv.issueDate || "—")}</div>
+            ${inv.dueDate ? '<div><strong>Fällig bis:</strong> ' + esc(inv.dueDate) + '</div>' : ''}
+            ${inv.buyerRef ? '<div><strong>Referenz / Leitweg-ID:</strong> ' + esc(inv.buyerRef) + '</div>' : ''}
+          </div>
+        </div>
+        <div style="margin-bottom:22px;">
+          <div style="font-size:0.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;">Rechnungsempfänger</div>
+          <div style="font-weight:700;">${esc(inv.buyer.name || "—")}</div>
+          <div>${esc(inv.buyer.street || "")}</div>
+          <div>${esc((inv.buyer.zip || "") + " " + (inv.buyer.city || ""))}</div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:45px;">Pos.</th>
+              <th>Leistung</th>
+              <th class="num">Menge</th>
+              <th class="num">Einzelpreis</th>
+              <th class="num">USt</th>
+              <th class="num">Gesamt</th>
+            </tr>
+          </thead>
+          <tbody>${rows || '<tr><td colspan="6">Keine Positionen enthalten.</td></tr>'}</tbody>
+        </table>
+        <div style="display:flex;justify-content:flex-end;margin-top:18px;">
+          <table style="max-width:340px;">
+            <tr><td>Nettobetrag</td><td class="num">${fmtEUR(inv.netTotal)}</td></tr>
+            <tr><td>Umsatzsteuer</td><td class="num">${fmtEUR(inv.taxTotal)}</td></tr>
+            <tr style="font-weight:800;font-size:1.05rem;"><td>Gesamtbetrag (${esc(inv.currency)})</td><td class="num">${fmtEUR(inv.grossTotal)}</td></tr>
+          </table>
+        </div>
+        ${inv.note ? '<div class="notice" style="margin-top:16px;">' + esc(inv.note) + '</div>' : ''}
+        <div style="margin-top:18px;padding-top:12px;border-top:1px solid var(--border);font-size:0.86rem;color:#334155;">
+          <strong>Zahlungsinformationen:</strong> ${esc(inv.paymentNote || "Bitte überweisen Sie unter Angabe der Rechnungsnummer.")}<br/>
+          ${inv.iban ? 'IBAN: <strong>' + esc(inv.iban) + '</strong>' : 'Keine IBAN angegeben'}
+          ${inv.bic ? ' · BIC: <strong>' + esc(inv.bic) + '</strong>' : ''}
+        </div>
+      `;
+    }
+
+    function displayViewedXML(xmlText) {
+      try {
+        const inv = parseEInvoiceXML(xmlText);
+        currentViewedInvoice = inv;
+        document.getElementById("viewerResult").style.display = "block";
+        document.getElementById("viewerFormatBadge").textContent = inv.format;
+
+        const checks = [
+          { label: "Rechnungsnummer vorhanden", ok: !!inv.id },
+          { label: "Rechnungsdatum vorhanden", ok: !!inv.issueDate },
+          { label: "Absender & Anschrift vollständig", ok: !!(inv.seller.name && inv.seller.city) },
+          { label: "Steuer-Nr. / USt-IdNr. Absender", ok: !!inv.seller.taxId },
+          { label: "Empfänger & Anschrift vorhanden", ok: !!(inv.buyer.name && inv.buyer.city) },
+          { label: "Mindestens 1 Leistungsposition", ok: inv.lines.length > 0 },
+          { label: "Gesamtbetrag > 0,00 €", ok: inv.grossTotal > 0 },
+          { label: "Bankverbindung (IBAN) enthalten", ok: !!inv.iban }
+        ];
+        document.getElementById("viewerChecks").innerHTML = checks.map(c => `
+          <li>
+            <span class="badge ${c.ok ? 'badge-ok' : 'badge-err'}">${c.ok ? 'OK' : 'Fehlt'}</span>
+            <span>${esc(c.label)}</span>
+          </li>
+        `).join("");
+
+        document.getElementById("viewerInvoiceSheet").innerHTML = renderInvoiceHTML(inv);
+        showToast("E-Rechnung erfolgreich geladen (" + inv.format + ")");
+      } catch (err) {
+        alert("Fehler beim Lesen der XML-Datei: " + err.message);
+      }
+    }
+
+    const dropzone = document.getElementById("dropzone");
+    const xmlFileInput = document.getElementById("xmlFileInput");
+    document.getElementById("pickXmlBtn").addEventListener("click", () => xmlFileInput.click());
+    document.getElementById("loadDemoXmlBtn").addEventListener("click", () => displayViewedXML(DEMO_XML));
+    xmlFileInput.addEventListener("change", e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      file.text().then(displayViewedXML);
+    });
+    dropzone.addEventListener("dragover", e => { e.preventDefault(); dropzone.classList.add("dragover"); });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", e => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      const file = e.dataTransfer.files?.[0];
+      if (file) file.text().then(displayViewedXML);
+    });
+    document.getElementById("importViewerToEuerBtn").addEventListener("click", () => {
+      if (!currentViewedInvoice) return;
+      euerEntries.unshift({
+        id: crypto.randomUUID(),
+        date: currentViewedInvoice.issueDate || todayISO(),
+        docNo: currentViewedInvoice.id || "E-RECHNUNG",
+        type: "expense",
+        category: "Fremdleistungen & Subunternehmer",
+        desc: "Eingangsrechnung: " + (currentViewedInvoice.seller.name || "Lieferant"),
+        amount: Number(currentViewedInvoice.grossTotal.toFixed(2))
+      });
+      saveJSON(STORAGE_KEYS.euer, euerEntries);
+      renderEuer();
+      showToast("Ausgabe in EÜR 2027 übernommen!");
+    });
+
+    // ---------------- TAB 2: GENERATOR ----------------
+    function initGeneratorDates() {
+      const today = todayISO();
+      document.getElementById("genIssueDate").value = today;
+      document.getElementById("genDueDate").value = addDaysISO(today, 14);
+      document.getElementById("txDate").value = today;
+    }
+
+    function buildGeneratedInvoiceObject() {
+      const isKlein = document.getElementById("genTaxMode").value === "kleinunternehmer";
+      let net = 0, tax = 0;
+      const lines = genLines.map((l, idx) => {
+        const lineNet = (Number(l.qty) || 0) * (Number(l.price) || 0);
+        const rate = isKlein ? 0 : (Number(l.tax) || 0);
+        net += lineNet;
+        tax += lineNet * (rate / 100);
+        return {
+          id: String(idx + 1),
+          name: l.name,
+          desc: l.desc,
+          qty: Number(l.qty) || 0,
+          unit: l.unit || "C62",
+          unitPrice: Number(l.price) || 0,
+          taxPercent: rate,
+          lineTotal: Number(lineNet.toFixed(2))
+        };
+      });
+      net = Number(net.toFixed(2));
+      tax = Number(tax.toFixed(2));
+      const gross = Number((net + tax).toFixed(2));
+      const note = isKlein
+        ? "Gemäß § 19 UStG wird keine Umsatzsteuer berechnet (Kleinunternehmerregelung)."
+        : "Vielen Dank für Ihren Auftrag!";
+      return {
+        format: "XRechnung / UBL 2.1",
+        isKlein,
+        id: document.getElementById("genNumber").value.trim() || "RE-2027-0001",
+        issueDate: document.getElementById("genIssueDate").value || todayISO(),
+        dueDate: document.getElementById("genDueDate").value || addDaysISO(todayISO(), 14),
+        buyerRef: document.getElementById("genBuyerRef").value.trim() || "KA-001",
+        currency: "EUR",
+        note,
+        seller: { ...settings },
+        buyer: {
+          name: document.getElementById("custName").value.trim(),
+          street: document.getElementById("custStreet").value.trim(),
+          zip: document.getElementById("custZip").value.trim(),
+          city: document.getElementById("custCity").value.trim(),
+          email: document.getElementById("custEmail").value.trim()
+        },
+        iban: settings.iban,
+        bic: settings.bic,
+        paymentNote: document.getElementById("genPaymentNote").value.trim(),
+        netTotal: net,
+        taxTotal: tax,
+        grossTotal: gross,
+        lines
+      };
+    }
+
+    function renderGenerator() {
+      const isKlein = document.getElementById("genTaxMode").value === "kleinunternehmer";
+      const tbody = document.getElementById("genLinesBody");
+      tbody.innerHTML = genLines.map((l, idx) => {
+        const lineSum = (Number(l.qty) || 0) * (Number(l.price) || 0);
+        return `
+          <tr>
+            <td><input data-i="${idx}" data-k="name" value="${esc(l.name)}" /></td>
+            <td><input data-i="${idx}" data-k="desc" value="${esc(l.desc)}" /></td>
+            <td><input data-i="${idx}" data-k="qty" type="number" step="0.5" min="0" value="${l.qty}" /></td>
+            <td>
+              <select data-i="${idx}" data-k="unit">
+                <option value="HUR" ${l.unit==="HUR"?"selected":""}>Std.</option>
+                <option value="C62" ${l.unit==="C62"?"selected":""}>Stück</option>
+                <option value="DAY" ${l.unit==="DAY"?"selected":""}>Tage</option>
+                <option value="MON" ${l.unit==="MON"?"selected":""}>Monat</option>
+              </select>
+            </td>
+            <td><input data-i="${idx}" data-k="price" type="number" step="0.01" min="0" value="${l.price}" /></td>
+            <td class="tax-col">
+              <select data-i="${idx}" data-k="tax" ${isKlein ? "disabled" : ""}>
+                <option value="19" ${!isKlein && Number(l.tax)===19?"selected":""}>19 %</option>
+                <option value="7" ${!isKlein && Number(l.tax)===7?"selected":""}>7 %</option>
+                <option value="0" ${isKlein || Number(l.tax)===0?"selected":""}>0 %</option>
+              </select>
+            </td>
+            <td class="num">${fmtEUR(lineSum)}</td>
+            <td><button class="btn btn-danger btn-sm" data-del="${idx}" type="button">×</button></td>
+          </tr>
+        `;
+      }).join("");
+
+      tbody.querySelectorAll("input, select").forEach(el => {
+        el.addEventListener("input", () => {
+          const i = Number(el.dataset.i);
+          const k = el.dataset.k;
+          genLines[i][k] = (k === "qty" || k === "price" || k === "tax") ? Number(el.value) : el.value;
+          updateGenPreview();
+        });
+      });
+      tbody.querySelectorAll("[data-del]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (genLines.length <= 1) return;
+          genLines.splice(Number(btn.dataset.del), 1);
+          renderGenerator();
+        });
+      });
+      updateGenPreview();
+    }
+
+    function updateGenPreview() {
+      const inv = buildGeneratedInvoiceObject();
+      document.getElementById("genPreviewSheet").innerHTML = renderInvoiceHTML(inv);
+    }
+
+    function generateXRechnungUBL(inv) {
+      // Group tax subtotals
+      const taxGroups = {};
+      for (const l of inv.lines) {
+        const rate = inv.isKlein ? 0 : l.taxPercent;
+        const cat = inv.isKlein ? "E" : (rate > 0 ? "S" : "Z");
+        const key = cat + "_" + rate;
+        if (!taxGroups[key]) taxGroups[key] = { cat, rate, taxable: 0, tax: 0 };
+        taxGroups[key].taxable += l.lineTotal;
+        taxGroups[key].tax += l.lineTotal * (rate / 100);
+      }
+      const subtotalsXml = Object.values(taxGroups).map(g => `
+    <cac:TaxSubtotal>
+      <cbc:TaxableAmount currencyID="EUR">${g.taxable.toFixed(2)}</cbc:TaxableAmount>
+      <cbc:TaxAmount currencyID="EUR">${g.tax.toFixed(2)}</cbc:TaxAmount>
+      <cac:TaxCategory>
+        <cbc:ID>${g.cat}</cbc:ID>
+        <cbc:Percent>${g.rate}</cbc:Percent>
+        ${inv.isKlein ? "<cbc:TaxExemptionReason>Kein Ausweis von Umsatzsteuer, da Kleinunternehmer gemäß § 19 UStG.</cbc:TaxExemptionReason>" : ""}
+        <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>
+      </cac:TaxCategory>
+    </cac:TaxSubtotal>`).join("");
+
+      const linesXml = inv.lines.map(l => {
+        const cat = inv.isKlein ? "E" : (l.taxPercent > 0 ? "S" : "Z");
+        return `
+  <cac:InvoiceLine>
+    <cbc:ID>${xmlEsc(l.id)}</cbc:ID>
+    <cbc:InvoicedQuantity unitCode="${xmlEsc(l.unit)}">${l.qty}</cbc:InvoicedQuantity>
+    <cbc:LineExtensionAmount currencyID="EUR">${l.lineTotal.toFixed(2)}</cbc:LineExtensionAmount>
+    <cac:Item>
+      ${l.desc ? "<cbc:Description>" + xmlEsc(l.desc) + "</cbc:Description>" : ""}
+      <cbc:Name>${xmlEsc(l.name)}</cbc:Name>
+      <cac:ClassifiedTaxCategory>
+        <cbc:ID>${cat}</cbc:ID>
+        <cbc:Percent>${inv.isKlein ? 0 : l.taxPercent}</cbc:Percent>
+        <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>
+      </cac:ClassifiedTaxCategory>
+    </cac:Item>
+    <cac:Price>
+      <cbc:PriceAmount currencyID="EUR">${l.unitPrice.toFixed(2)}</cbc:PriceAmount>
+    </cac:Price>
+  </cac:InvoiceLine>`;
+      }).join("");
+
+      return `<?xml version="1.0" encoding="UTF-8"?>
+<ubl:Invoice xmlns:ubl="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
+             xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
+             xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
+  <cbc:CustomizationID>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</cbc:CustomizationID>
+  <cbc:ProfileID>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</cbc:ProfileID>
+  <cbc:ID>${xmlEsc(inv.id)}</cbc:ID>
+  <cbc:IssueDate>${xmlEsc(inv.issueDate)}</cbc:IssueDate>
+  <cbc:DueDate>${xmlEsc(inv.dueDate)}</cbc:DueDate>
+  <cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>
+  <cbc:Note>${xmlEsc(inv.note)}</cbc:Note>
+  <cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>
+  <cbc:BuyerReference>${xmlEsc(inv.buyerRef)}</cbc:BuyerReference>
+  <cac:AccountingSupplierParty>
+    <cac:Party>
+      <cbc:EndpointID schemeID="EM">${xmlEsc(inv.seller.email || "info@example.com")}</cbc:EndpointID>
+      <cac:PartyName><cbc:Name>${xmlEsc(inv.seller.name)}</cbc:Name></cac:PartyName>
+      <cac:PostalAddress>
+        <cbc:StreetName>${xmlEsc(inv.seller.street)}</cbc:StreetName>
+        <cbc:CityName>${xmlEsc(inv.seller.city)}</cbc:CityName>
+        <cbc:PostalZone>${xmlEsc(inv.seller.zip)}</cbc:PostalZone>
+        <cac:Country><cbc:IdentificationCode>DE</cbc:IdentificationCode></cac:Country>
+      </cac:PostalAddress>
+      <cac:PartyTaxScheme>
+        <cbc:CompanyID>${xmlEsc(inv.seller.taxId)}</cbc:CompanyID>
+        <cac:TaxScheme><cbc:ID>${/^DE/i.test(inv.seller.taxId) ? "VAT" : "FC"}</cbc:ID></cac:TaxScheme>
+      </cac:PartyTaxScheme>
+      <cac:PartyLegalEntity><cbc:RegistrationName>${xmlEsc(inv.seller.name)}</cbc:RegistrationName></cac:PartyLegalEntity>
+      <cac:Contact>
+        <cbc:Name>${xmlEsc(inv.seller.name)}</cbc:Name>
+        <cbc:Telephone>${xmlEsc(inv.seller.phone || "")}</cbc:Telephone>
+        <cbc:ElectronicMail>${xmlEsc(inv.seller.email || "")}</cbc:ElectronicMail>
+      </cac:Contact>
+    </cac:Party>
+  </cac:AccountingSupplierParty>
+  <cac:AccountingCustomerParty>
+    <cac:Party>
+      <cbc:EndpointID schemeID="EM">${xmlEsc(inv.buyer.email || "kunde@example.com")}</cbc:EndpointID>
+      <cac:PartyName><cbc:Name>${xmlEsc(inv.buyer.name)}</cbc:Name></cac:PartyName>
+      <cac:PostalAddress>
+        <cbc:StreetName>${xmlEsc(inv.buyer.street)}</cbc:StreetName>
+        <cbc:CityName>${xmlEsc(inv.buyer.city)}</cbc:CityName>
+        <cbc:PostalZone>${xmlEsc(inv.buyer.zip)}</cbc:PostalZone>
+        <cac:Country><cbc:IdentificationCode>DE</cbc:IdentificationCode></cac:Country>
+      </cac:PostalAddress>
+      <cac:PartyLegalEntity><cbc:RegistrationName>${xmlEsc(inv.buyer.name)}</cbc:RegistrationName></cac:PartyLegalEntity>
+    </cac:Party>
+  </cac:AccountingCustomerParty>
+  <cac:PaymentMeans>
+    <cbc:PaymentMeansCode>58</cbc:PaymentMeansCode>
+    <cac:PayeeFinancialAccount>
+      <cbc:ID>${xmlEsc(inv.iban)}</cbc:ID>
+      <cbc:Name>${xmlEsc(inv.seller.name)}</cbc:Name>
+      ${inv.bic ? "<cac:FinancialInstitutionBranch><cbc:ID>" + xmlEsc(inv.bic) + "</cbc:ID></cac:FinancialInstitutionBranch>" : ""}
+    </cac:PayeeFinancialAccount>
+  </cac:PaymentMeans>
+  <cac:PaymentTerms><cbc:Note>${xmlEsc(inv.paymentNote)}</cbc:Note></cac:PaymentTerms>
+  <cac:TaxTotal>
+    <cbc:TaxAmount currencyID="EUR">${inv.taxTotal.toFixed(2)}</cbc:TaxAmount>${subtotalsXml}
+  </cac:TaxTotal>
+  <cac:LegalMonetaryTotal>
+    <cbc:LineExtensionAmount currencyID="EUR">${inv.netTotal.toFixed(2)}</cbc:LineExtensionAmount>
+    <cbc:TaxExclusiveAmount currencyID="EUR">${inv.netTotal.toFixed(2)}</cbc:TaxExclusiveAmount>
+    <cbc:TaxInclusiveAmount currencyID="EUR">${inv.grossTotal.toFixed(2)}</cbc:TaxInclusiveAmount>
+    <cbc:PayableAmount currencyID="EUR">${inv.grossTotal.toFixed(2)}</cbc:PayableAmount>
+  </cac:LegalMonetaryTotal>${linesXml}
+</ubl:Invoice>`;
+    }
+
+    function downloadText(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    document.getElementById("addLineBtn").addEventListener("click", () => {
+      genLines.push({ name: "Neue Position", desc: "", qty: 1, unit: "C62", price: 0, tax: 19 });
+      renderGenerator();
+    });
+    ["genTaxMode","genNumber","genIssueDate","genDueDate","genBuyerRef","genPaymentNote","custName","custStreet","custZip","custCity","custEmail"].forEach(id => {
+      document.getElementById(id).addEventListener("input", () => {
+        if (id === "genTaxMode") renderGenerator();
+        else updateGenPreview();
+      });
+    });
+    document.getElementById("downloadXRechnungBtn").addEventListener("click", () => {
+      const inv = buildGeneratedInvoiceObject();
+      const xml = generateXRechnungUBL(inv);
+      downloadText((inv.id || "xrechnung") + ".xml", xml, "application/xml;charset=utf-8");
+      showToast("XRechnung XML heruntergeladen!");
+    });
+    document.getElementById("bookGenToEuerBtn").addEventListener("click", () => {
+      const inv = buildGeneratedInvoiceObject();
+      euerEntries.unshift({
+        id: crypto.randomUUID(),
+        date: inv.issueDate,
+        docNo: inv.id,
+        type: "income",
+        category: inv.isKlein ? "Betriebseinnahmen (§ 19 UStG)" : "Umsatzsteuerpflichtige Einnahmen",
+        desc: "Ausgangsrechnung an " + (inv.buyer.name || "Kunde"),
+        amount: inv.grossTotal
+      });
+      saveJSON(STORAGE_KEYS.euer, euerEntries);
+      renderEuer();
+      showToast("Einnahme in EÜR 2027 gebucht!");
+    });
+
+    // ---------------- TAB 3: EÜR 2027 ----------------
+    function renderEuer() {
+      let inc = 0, exp = 0, incN = 0, expN = 0;
+      const months = Array.from({ length: 12 }, () => ({ inc: 0, exp: 0 }));
+      const cats = {};
+
+      for (const e of euerEntries) {
+        const amt = Number(e.amount) || 0;
+        const m = parseInt((e.date || "").slice(5, 7), 10) - 1;
+        if (e.type === "income") {
+          inc += amt; incN++;
+          if (m >= 0 && m < 12) months[m].inc += amt;
+          cats[e.category] = (cats[e.category] || 0) + amt;
+        } else {
+          exp += amt; expN++;
+          if (m >= 0 && m < 12) months[m].exp += amt;
+          cats[e.category] = (cats[e.category] || 0) - amt;
+        }
+      }
+
+      const profit = inc - exp;
+      const pct25 = Math.min(100, Math.round((inc / 25000) * 100));
+      document.getElementById("kpiIncome").textContent = fmtEUR(inc);
+      document.getElementById("kpiIncomeCount").textContent = incN + " Buchung(en)";
+      document.getElementById("kpiExpense").textContent = fmtEUR(exp);
+      document.getElementById("kpiExpenseCount").textContent = expN + " Buchung(en)";
+      document.getElementById("kpiProfit").textContent = fmtEUR(profit);
+      document.getElementById("kpiProfit").style.color = profit >= 0 ? "var(--ok)" : "var(--danger)";
+      document.getElementById("kpiLimitPct").textContent = pct25 + " %";
+      const bar = document.getElementById("kpiLimitBar");
+      bar.style.width = pct25 + "%";
+      bar.style.background = inc > 100000 ? "var(--danger)" : (inc > 20000 ? "var(--warn)" : "var(--primary)");
+      document.getElementById("kpiLimitText").textContent =
+        inc > 100000
+          ? "Achtung: 100.000 € Sofortgrenze überschritten!"
+          : (inc > 25000
+              ? "Über 25.000 € (ab Folgejahr Regelbesteuerung; noch unter 100.000 €)"
+              : "Noch " + fmtEUR(Math.max(0, 25000 - inc)) + " bis 25.000 € Richtwert");
+
+      // Chart
+      const maxVal = Math.max(100, ...months.flatMap(x => [x.inc, x.exp]));
+      const mNames = ["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
+      document.getElementById("euerChart").innerHTML = months.map((m, idx) => `
+        <div class="bar-col" title="${mNames[idx]}: Einnahmen ${fmtEUR(m.inc)} | Ausgaben ${fmtEUR(m.exp)}">
+          <div class="bar-pair">
+            <div class="bar-in" style="height:${Math.round((m.inc / maxVal) * 115)}px"></div>
+            <div class="bar-out" style="height:${Math.round((m.exp / maxVal) * 115)}px"></div>
+          </div>
+          <div class="bar-lbl">${mNames[idx]}</div>
+        </div>
+      `).join("");
+
+      // Categories
+      const catRows = Object.entries(cats).sort((a,b) => Math.abs(b[1]) - Math.abs(a[1]));
+      document.getElementById("euerCatBody").innerHTML = catRows.length
+        ? catRows.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="num" style="color:${v>=0?'var(--ok)':'#c2410c'}">${fmtEUR(v)}</td></tr>`).join("")
+        : '<tr><td colspan="2" style="color:var(--muted);">Noch keine Buchungen.</td></tr>';
+
+      // Table
+      const sorted = [...euerEntries].sort((a,b) => (b.date || "").localeCompare(a.date || ""));
+      document.getElementById("euerTableBody").innerHTML = sorted.length
+        ? sorted.map(e => `
+          <tr>
+            <td>${esc(e.date)}</td>
+            <td>${esc(e.docNo)}</td>
+            <td><span class="badge ${e.type==='income'?'badge-ok':'badge-warn'}">${e.type==='income'?'Einnahme':'Ausgabe'}</span></td>
+            <td>${esc(e.category)}</td>
+            <td>${esc(e.desc)}</td>
+            <td class="num" style="font-weight:600;color:${e.type==='income'?'var(--ok)':'#c2410c'}">${e.type==='income'?'+':'-'}${fmtEUR(e.amount)}</td>
+            <td class="no-print"><button class="btn btn-danger btn-sm" data-txdel="${esc(e.id)}" type="button">×</button></td>
+          </tr>
+        `).join("")
+        : '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px;">Noch keine Buchungen erfasst. Lege oben eine Buchung an oder lade Beispielbuchungen.</td></tr>';
+
+      document.querySelectorAll("[data-txdel]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          euerEntries = euerEntries.filter(x => x.id !== btn.dataset.txdel);
+          saveJSON(STORAGE_KEYS.euer, euerEntries);
+          renderEuer();
+        });
+      });
+    }
+
+    document.getElementById("addTxBtn").addEventListener("click", () => {
+      const amount = parseFloat(document.getElementById("txAmount").value);
+      if (!amount || amount <= 0) return alert("Bitte einen gültigen Betrag > 0 eingeben.");
+      euerEntries.unshift({
+        id: crypto.randomUUID(),
+        date: document.getElementById("txDate").value || todayISO(),
+        docNo: document.getElementById("txDocNo").value.trim() || "BELEG",
+        type: document.getElementById("txType").value,
+        category: document.getElementById("txCategory").value,
+        desc: document.getElementById("txDesc").value.trim() || "Buchung",
+        amount: Number(amount.toFixed(2))
+      });
+      saveJSON(STORAGE_KEYS.euer, euerEntries);
+      document.getElementById("txAmount").value = "";
+      document.getElementById("txDesc").value = "";
+      renderEuer();
+      showToast("Buchung gespeichert!");
+    });
+
+    document.getElementById("loadDemoEuerBtn").addEventListener("click", () => {
+      euerEntries = [
+        { id: crypto.randomUUID(), date: "2027-01-10", docNo: "RE-2027-0001", type: "income", category: "Betriebseinnahmen (§ 19 UStG)", desc: "Webdesign-Projekt Müller GmbH", amount: 1450.00 },
+        { id: crypto.randomUUID(), date: "2027-01-14", docNo: "ER-2027-001", type: "expense", category: "Software, Hosting & Cloud-Tools", desc: "Domain & Webhosting 2027", amount: 89.00 },
+        { id: crypto.randomUUID(), date: "2027-02-05", docNo: "RE-2027-0002", type: "income", category: "Betriebseinnahmen (§ 19 UStG)", desc: "Monatliche Betreuung & SEO", amount: 650.00 },
+        { id: crypto.randomUUID(), date: "2027-02-18", docNo: "ER-2027-002", type: "expense", category: "Bürobedarf & Arbeitsmittel", desc: "Ergonomische Tastatur & Zubehör", amount: 129.90 },
+        { id: crypto.randomUUID(), date: "2027-03-08", docNo: "RE-2027-0003", type: "income", category: "Betriebseinnahmen (§ 19 UStG)", desc: "Landingpage Relaunch", amount: 1890.00 }
+      ];
+      saveJSON(STORAGE_KEYS.euer, euerEntries);
+      renderEuer();
+      showToast("Beispielbuchungen für 2027 geladen!");
+    });
+
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const header = ["Datum", "Beleg-Nr", "Art", "Kategorie", "Beschreibung", "Betrag_EUR"];
+      const rows = euerEntries.map(e => [
+        e.date,
+        e.docNo,
+        e.type === "income" ? "Einnahme" : "Ausgabe",
+        e.category,
+        e.desc,
+        (e.type === "income" ? "" : "-") + Number(e.amount).toFixed(2).replace(".", ",")
+      ].map(v => '"' + String(v ?? "").replace(/"/g, '""') + '"').join(";"));
+      const csv = "\uFEFF" + header.join(";") + "\r\n" + rows.join("\r\n");
+      downloadText("euer-2027-export.csv", csv, "text/csv;charset=utf-8");
+      showToast("Excel-CSV heruntergeladen!");
+    });
+
+    // ---------------- TAB 4: SETTINGS & BACKUP ----------------
+    function populateSettingsForm() {
+      document.getElementById("setName").value = settings.name || "";
+      document.getElementById("setStreet").value = settings.street || "";
+      document.getElementById("setZip").value = settings.zip || "";
+      document.getElementById("setCity").value = settings.city || "";
+      document.getElementById("setTaxId").value = settings.taxId || "";
+      document.getElementById("setEmail").value = settings.email || "";
+      document.getElementById("setIban").value = settings.iban || "";
+      document.getElementById("setBic").value = settings.bic || "";
+      document.getElementById("setPhone").value = settings.phone || "";
+    }
+    document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+      settings = {
+        name: document.getElementById("setName").value.trim(),
+        street: document.getElementById("setStreet").value.trim(),
+        zip: document.getElementById("setZip").value.trim(),
+        city: document.getElementById("setCity").value.trim(),
+        taxId: document.getElementById("setTaxId").value.trim(),
+        email: document.getElementById("setEmail").value.trim(),
+        iban: document.getElementById("setIban").value.trim(),
+        bic: document.getElementById("setBic").value.trim(),
+        phone: document.getElementById("setPhone").value.trim()
+      };
+      saveJSON(STORAGE_KEYS.settings, settings);
+      updateGenPreview();
+      showToast("Absenderdaten lokal gespeichert!");
+    });
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const payload = { version: 1, exportedAt: new Date().toISOString(), settings, euerEntries };
+      downloadText("rechnunglokal-2027-backup.json", JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
+      showToast("JSON-Backup gespeichert!");
+    });
+    const jsonFileInput = document.getElementById("jsonFileInput");
+    document.getElementById("importJsonBtn").addEventListener("click", () => jsonFileInput.click());
+    jsonFileInput.addEventListener("change", e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      file.text().then(txt => {
+        const data = JSON.parse(txt);
+        if (data.settings) { settings = data.settings; saveJSON(STORAGE_KEYS.settings, settings); populateSettingsForm(); }
+        if (Array.isArray(data.euerEntries)) { euerEntries = data.euerEntries; saveJSON(STORAGE_KEYS.euer, euerEntries); }
+        renderGenerator();
+        renderEuer();
+        showToast("Backup erfolgreich wiederhergestellt!");
+      }).catch(() => alert("Ungültige Backup-Datei."));
+    });
+    document.getElementById("clearEuerBtn").addEventListener("click", () => {
+      if (!confirm("Wirklich alle EÜR-Buchungen aus dem Browser löschen?")) return;
+      euerEntries = [];
+      saveJSON(STORAGE_KEYS.euer, euerEntries);
+      renderEuer();
+      showToast("EÜR-Buchungen gelöscht.");
+    });
+
+    // Init
+    populateSettingsForm();
+    initGeneratorDates();
+    renderGenerator();
+    renderEuer();
+  </script>
+</body>
+</html>

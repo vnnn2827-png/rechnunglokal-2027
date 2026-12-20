@@ -1,0 +1,5 @@
+Datum;Beleg-Nr;Art;EÜR-Kategorie;Geschäftspartner / Beschreibung;Netto_EUR;USt_Satz_%;USt_EUR;Brutto_EUR;Zahlungsart;Notiz
+2027-01-10;RE-2027-0001;Einnahme;Betriebseinnahmen (§ 19 UStG);Beispielkunde GmbH – Projektpaket;1450,00;0;0,00;1450,00;Überweisung;Bezahlt am 18.01.2027
+2027-01-14;ER-2027-0001;Ausgabe;Software, Hosting & Cloud-Tools;Webhosting & Domain 2027;-74,79;19;-14,21;-89,00;SEPA-Lastschrift;Rechnung archiviert
+2027-02-05;RE-2027-0002;Einnahme;Betriebseinnahmen (§ 19 UStG);Laufende Betreuung Februar;650,00;0;0,00;650,00;Überweisung;
+2027-02-18;ER-2027-0002;Ausgabe;Bürobedarf & Arbeitsmittel;Arbeitsmittel & Zubehör;-109,16;19;-20,74;-129,90;Karte;
