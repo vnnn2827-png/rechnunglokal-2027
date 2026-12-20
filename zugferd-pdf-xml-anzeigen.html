@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZUGFeRD XML &amp; PDF anzeigen – Kostenlos &amp; lokal im Browser</title>
+  <meta name="description" content="Unterschied zwischen ZUGFeRD (CII) und XRechnung (UBL 2.1) einfach erklärt – plus kostenloser Offline-Viewer, um ZUGFeRD- und XRechnung-XML-Dateien sofort anzuzeigen." />
+  <link rel="canonical" href="https://vnnn2827-png.github.io/rechnunglokal-2027/zugferd-pdf-xml-anzeigen.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:locale" content="de_DE" />
+  <meta property="og:title" content="ZUGFeRD XML &amp; PDF anzeigen – Kostenlos &amp; lokal im Browser" />
+  <meta property="og:description" content="Unterschied zwischen ZUGFeRD (CII) und XRechnung (UBL 2.1) einfach erklärt – plus kostenloser Offline-Viewer, um ZUGFeRD- und XRechnung-XML-Dateien sofort anzuzeigen." />
+  <meta property="og:url" content="https://vnnn2827-png.github.io/rechnunglokal-2027/zugferd-pdf-xml-anzeigen.html" />
+  <meta property="og:image" content="https://vnnn2827-png.github.io/rechnunglokal-2027/og-preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ZUGFeRD XML &amp; PDF anzeigen – Kostenlos &amp; lokal im Browser" />
+  <meta name="twitter:description" content="Unterschied zwischen ZUGFeRD (CII) und XRechnung (UBL 2.1) einfach erklärt – plus kostenloser Offline-Viewer, um ZUGFeRD- und XRechnung-XML-Dateien sofort anzuzeigen." />
+  <meta name="twitter:image" content="https://vnnn2827-png.github.io/rechnunglokal-2027/og-preview.png" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Unterstützt der kostenlose Viewer sowohl ZUGFeRD-CII-XML als auch XRechnung-UBL-XML?","acceptedAnswer":{"@type":"Answer","text":"Ja, der Viewer erkennt automatisch beide EN-16931-Syntaxen (UBL 2.1 Invoice sowie UN/CEFACT CrossIndustryInvoice / CII aus ZUGFeRD & Factur-X)."}},{"@type":"Question","name":"Werden meine ZUGFeRD-Daten auf einen Server hochgeladen?","acceptedAnswer":{"@type":"Answer","text":"Nein. Die komplette XML-Auswertung läuft über JavaScript lokal in deinem eigenen Browser. Es findet kein Datei-Upload statt."}},{"@type":"Question","name":"Kann ich mit RechnungLokal 2027 auch eigene E-Rechnungen erzeugen?","acceptedAnswer":{"@type":"Answer","text":"Ja, im Pro-Paket (einmalig 24 €) ist ein unbegrenzter XRechnung- & PDF-Generator für Kleinunternehmer (§ 19 UStG) und Regelbesteuerer (19 % / 7 % / 0 % USt) enthalten."}}]}</script>
+  <style>
+    :root {
+      --bg: #f8fafc; --surface: #ffffff; --ink: #0f172a; --muted: #475569;
+      --border: #e2e8f0; --primary: #0f766e; --primary-dark: #115e59; --primary-soft: #ccfbf1;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.65; }
+    a { color: var(--primary); }
+    .wrap { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+    header { background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 40; }
+    .nav { max-width: 1040px; margin: 0 auto; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 14px; }
+    .logo { font-weight: 800; font-size: 1.05rem; text-decoration: none; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+    .logo span { background: var(--primary); color: #fff; font-size: 0.72rem; padding: 3px 8px; border-radius: 6px; }
+    .nav-links { display: flex; gap: 18px; font-size: 0.9rem; }
+    .nav-links a { text-decoration: none; color: var(--muted); font-weight: 500; }
+    .nav-links a:hover { color: var(--ink); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 20px; border-radius: 10px; font-weight: 700; font-size: 0.94rem; text-decoration: none; border: 1px solid transparent; transition: all 0.15s ease; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-outline { background: #fff; color: var(--ink); border-color: #cbd5e1; }
+    .btn-outline:hover { background: #f1f5f9; }
+    article { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 34px 30px; margin: 28px 0 42px; box-shadow: 0 2px 10px rgba(15,23,42,0.03); }
+    .pill { display: inline-block; background: var(--primary-soft); color: var(--primary-dark); font-weight: 700; font-size: 0.8rem; padding: 4px 12px; border-radius: 999px; margin-bottom: 14px; }
+    h1 { font-size: clamp(1.75rem, 3.8vw, 2.4rem); line-height: 1.18; margin: 0 0 14px; letter-spacing: -0.02em; }
+    h2 { font-size: 1.32rem; margin: 28px 0 10px; color: #0f172a; }
+    h3 { font-size: 1.05rem; margin: 20px 0 6px; }
+    p, li { color: #334155; font-size: 0.97rem; }
+    .cta-box { background: linear-gradient(135deg, #0f172a 0%, #134e4a 100%); color: #fff; border-radius: 14px; padding: 24px 26px; margin: 26px 0; }
+    .cta-box h3 { margin: 0 0 6px; color: #fff; font-size: 1.18rem; }
+    .cta-box p { margin: 0 0 16px; color: #cbd5e1; font-size: 0.94rem; }
+    .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.93rem; }
+    th, td { padding: 11px 12px; border: 1px solid var(--border); text-align: left; }
+    th { background: #f1f5f9; font-weight: 700; }
+    .faq-item { border-top: 1px solid var(--border); padding: 14px 0; }
+    .faq-item h3 { margin: 0 0 6px; font-size: 1.02rem; }
+    .faq-item p { margin: 0; }
+    .related { background: #f1f5f9; border-radius: 12px; padding: 18px 20px; margin-top: 26px; }
+    .related ul { margin: 8px 0 0; padding-left: 18px; }
+    footer { background: #0f172a; color: #cbd5e1; padding: 32px 0; font-size: 0.85rem; }
+    footer a { color: #99f6e4; text-decoration: underline; }
+    @media (max-width: 720px) { .nav-links { display: none; } article { padding: 22px 18px; } }
+</style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="./">RechnungLokal <span>2027</span></a>
+      <nav class="nav-links">
+        <a href="kostenloser-xrechnung-viewer.html">Gratis XML-Viewer</a>
+        <a href="xrechnung-oeffnen-kleinunternehmer-2027.html">XRechnung 2027</a>
+        <a href="euer-2027-vorlage-kleinunternehmer.html">EÜR 2027 Vorlage</a>
+        <a href="zugferd-pdf-xml-anzeigen.html">ZUGFeRD XML</a>
+      </nav>
+      <a class="btn btn-primary" href="./#preis" style="padding:8px 14px;font-size:0.86rem;">Komplettpaket (24 €)</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <article>
+      <div class="pill">ZUGFeRD / Factur-X & XRechnung</div>
+      <h1>ZUGFeRD XML kostenlos &amp; lokal anzeigen: Unterschied zu XRechnung einfach erklärt</h1>
+      
+    <p>Seit der Einführung der deutschen E-Rechnungspflicht tauchen im Postfach vor allem zwei Begriffe auf: <strong>ZUGFeRD (bzw. Factur-X)</strong> und <strong>XRechnung</strong>. Beide erfüllen die europäische Norm <strong>EN 16931</strong> – technisch unterscheiden sich ihre XML-Dateien jedoch deutlich.</p>
+
+    <h2>ZUGFeRD (CII) vs. XRechnung (UBL 2.1) in 30 Sekunden</h2>
+    <table>
+      <thead>
+        <tr><th>Merkmal</th><th>XRechnung</th><th>ZUGFeRD / Factur-X</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Dateiformat</td><td>Reine <code>.xml</code>-Datei (meist UBL 2.1)</td><td>Hybrid: PDF/A-3 mit eingebetteter CII-<code>.xml</code></td></tr>
+        <tr><td>Rechtlich maßgeblich</td><td>Immer der strukturierte XML-Teil</td><td>Immer der eingebettete XML-Teil (nicht das PDF-Bild!)</td></tr>
+        <tr><td>Typischer Einsatz</td><td>Behörden (B2G) &amp; viele Großunternehmen</td><td>B2B-Mittelstand &amp; Handwerk</td></tr>
+      </tbody>
+    </table>
+
+    <p><strong>Wichtig für die Praxis:</strong> Auch wenn ein ZUGFeRD-Dokument wie ein normales PDF aussieht, ist steuerlich der <strong>strukturierte XML-Datensatz</strong> entscheidend. Stimmt ein Betrag im XML nicht mit dem sichtbaren PDF überein, zählt der XML-Inhalt. Deshalb solltest du XML-Daten regelmäßig direkt prüfen.</p>
+
+    <div class="cta-box">
+      <h3>ZUGFeRD (CII) &amp; XRechnung (UBL) sofort lokal prüfen</h3>
+      <p>Unser kostenloser Browser-Viewer erkennt automatisch, ob deine XML-Datei im UBL-2.1- oder im ZUGFeRD-CII-Standard vorliegt – komplett offline ohne Upload.</p>
+      <div class="cta-actions">
+        <a class="btn btn-primary" href="kostenloser-xrechnung-viewer.html">Kostenlosen XML-Viewer öffnen →</a>
+        <a class="btn btn-outline" href="./#preis">RechnungLokal 2027 Pro (24 € einmalig)</a>
+      </div>
+    </div>
+
+    <h2>Wann lohnt sich das Upgrade auf RechnungLokal 2027 Pro?</h2>
+    <p>Der Gratis-Viewer ist ideal zum schnellen Lesen und Drucken einzelner XML-Rechnungen. Wenn du regelmäßig Rechnungen erhältst und schreibst, spart dir <a href="./">RechnungLokal 2027 Pro</a> (einmalig 24 €) viel Zeit: Du erstellst unbegrenzt eigene EN-16931-XRechnungen &amp; §-19-UStG-Rechnungen und buchst jeden Beleg mit 1 Klick in deine EÜR 2027.</p>
+  
+      <h2>Häufige Fragen (FAQ)</h2>
+      <div class="faq-item"><h3>Unterstützt der kostenlose Viewer sowohl ZUGFeRD-CII-XML als auch XRechnung-UBL-XML?</h3><p>Ja, der Viewer erkennt automatisch beide EN-16931-Syntaxen (UBL 2.1 Invoice sowie UN/CEFACT CrossIndustryInvoice / CII aus ZUGFeRD & Factur-X).</p></div>
+<div class="faq-item"><h3>Werden meine ZUGFeRD-Daten auf einen Server hochgeladen?</h3><p>Nein. Die komplette XML-Auswertung läuft über JavaScript lokal in deinem eigenen Browser. Es findet kein Datei-Upload statt.</p></div>
+<div class="faq-item"><h3>Kann ich mit RechnungLokal 2027 auch eigene E-Rechnungen erzeugen?</h3><p>Ja, im Pro-Paket (einmalig 24 €) ist ein unbegrenzter XRechnung- & PDF-Generator für Kleinunternehmer (§ 19 UStG) und Regelbesteuerer (19 % / 7 % / 0 % USt) enthalten.</p></div>
+      <div class="related">
+        <strong>Weitere Ratgeber &amp; Gratis-Tools auf RechnungLokal 2027:</strong>
+        <ul>
+          <li><a href="kostenloser-xrechnung-viewer.html">Kostenloser XRechnung &amp; ZUGFeRD XML Viewer (100 % lokal im Browser)</a></li>
+          <li><a href="xrechnung-oeffnen-kleinunternehmer-2027.html">XRechnung öffnen als Kleinunternehmer 2027: Pflichten &amp; Offline-Lösung</a></li>
+          <li><a href="euer-2027-vorlage-kleinunternehmer.html">EÜR 2027 Vorlage für Kleinunternehmer (Excel &amp; Offline-App ohne Abo)</a></li>
+          <li><a href="zugferd-pdf-xml-anzeigen.html">ZUGFeRD PDF &amp; XML kostenlos lokal anzeigen (CII vs. UBL einfach erklärt)</a></li>
+        </ul>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap" style="max-width:1040px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;align-items:center;">
+      <div><strong>RechnungLokal 2027</strong> · Anbieter: Jesper Thiel, 30559 Hannover</div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;">
+        <a href="./">Startseite</a>
+        <a href="kostenloser-xrechnung-viewer.html">Gratis XML-Viewer</a>
+        <a href="impressum.html">Impressum</a>
+        <a href="datenschutz.html">Datenschutz</a>
+        <a href="widerruf.html">Widerruf</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
